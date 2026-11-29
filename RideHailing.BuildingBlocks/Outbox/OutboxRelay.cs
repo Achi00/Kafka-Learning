@@ -2,7 +2,10 @@
 using Dapper;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data.Interfaces;
+using RideHailing.BuildingBlocks.Outbox.Options;
+using RideHailing.Contracts.Setup;
 using System.Data.Common;
 using System.Text;
 
@@ -19,6 +22,9 @@ namespace RideHailing.BuildingBlocks.Outbox
         private const int BatchSize = 100;
         private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(1);
         private static readonly TimeSpan StandbyDelay = TimeSpan.FromSeconds(5);
+
+        private readonly IOptions<OutboxRelayOptions> _relayOptions;
+        private readonly IOptions<KafkaOptions> _kafkaOptions;
 
         public OutboxRelay(IDbConnectionFactory connectionFactory, IProducer<string, string> producer, ILogger<OutboxRelay> logger)
         {
@@ -46,6 +52,13 @@ namespace RideHailing.BuildingBlocks.Outbox
 
                     // lock aquired, publishes batch rows to producer/kafka
                     _logger.LogInformation("Acquired outbox relay lock");
+
+                    // getting from options and config
+                    foreach (var topic in _relayOptions.Value.Topics)
+                    {
+                        await KafkaConfig.EnsureTopicAsync(_kafkaOptions.Value.BootstrapServers, topic.Name, topic.Partitions);
+                    }
+
                     await RelayLoopAsync(lockConnection, stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
