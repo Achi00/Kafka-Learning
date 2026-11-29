@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.BuildingBlocks.Outbox.Options;
 using RideHailing.Contracts.Setup;
 using Rides.Api.Rides;
 using Rides.Api.Rides.Endpoints;
@@ -32,10 +33,11 @@ builder.Services.AddKafka();
 
 builder.Services.AddSingleton(TimeProvider.System);
 
-var app = builder.Build();
+// options used in Relay worker to get topics and decouple api and kafka
+builder.Services.Configure<OutboxRelayOptions>(o =>
+    o.Topics.Add(new TopicDefinition(Topics.RideEvents, Topics.RideEventsPartitions)));
 
-var kafka = app.Services.GetRequiredService<IOptions<KafkaOptions>>().Value;
-await KafkaConfig.EnsureTopicAsync(kafka.BootstrapServers, Topics.RideEvents, Topics.RideEventsPartitions);
+var app = builder.Build();
 
 // unhandled ex to ProblemDetails 500
 app.UseExceptionHandler();
