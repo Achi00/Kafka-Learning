@@ -16,6 +16,8 @@ namespace RideHailing.BuildingBlocks.Outbox
         private readonly IDbConnectionFactory _connectionFactory;
         private readonly IProducer<string, string> _producer;
         private readonly ILogger<OutboxRelay> _logger;
+        private readonly IOptions<OutboxRelayOptions> _relayOptions;
+        private readonly IOptions<KafkaOptions> _kafkaOptions;
 
         // relay configuration fields
         private const string LockName = "outbox-relay";
@@ -23,14 +25,19 @@ namespace RideHailing.BuildingBlocks.Outbox
         private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(1);
         private static readonly TimeSpan StandbyDelay = TimeSpan.FromSeconds(5);
 
-        private readonly IOptions<OutboxRelayOptions> _relayOptions;
-        private readonly IOptions<KafkaOptions> _kafkaOptions;
 
-        public OutboxRelay(IDbConnectionFactory connectionFactory, IProducer<string, string> producer, ILogger<OutboxRelay> logger)
+        public OutboxRelay(
+            IDbConnectionFactory connectionFactory, 
+            IProducer<string, string> producer, 
+            ILogger<OutboxRelay> logger,
+            IOptions<OutboxRelayOptions> relayOptions,
+            IOptions<KafkaOptions> kafkaOptions)
         {
             _connectionFactory = connectionFactory;
             _producer = producer;
             _logger = logger;
+            _relayOptions = relayOptions;
+            _kafkaOptions = kafkaOptions;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -53,7 +60,8 @@ namespace RideHailing.BuildingBlocks.Outbox
                     // lock aquired, publishes batch rows to producer/kafka
                     _logger.LogInformation("Acquired outbox relay lock");
 
-                    // getting from options and config
+                    // getting from options and config which topic it needs
+                    // if kafka it down EnsureTopicAsync will throw and be catchd in outer loop and just logger, will be tryed again
                     foreach (var topic in _relayOptions.Value.Topics)
                     {
                         await KafkaConfig.EnsureTopicAsync(_kafkaOptions.Value.BootstrapServers, topic.Name, topic.Partitions);

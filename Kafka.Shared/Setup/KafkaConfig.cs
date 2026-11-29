@@ -14,10 +14,10 @@ namespace RideHailing.Contracts.Setup
 
             try
             {
-                await admin.CreateTopicsAsync(new[]
-                {
-                    new TopicSpecification { Name = name, NumPartitions = partitions, ReplicationFactor = 1 }
-                });
+                await admin.CreateTopicsAsync(
+                    new[] { new TopicSpecification { Name = name, NumPartitions = partitions, ReplicationFactor = 1 } },
+                    // giving admin call timeout, so it wont wait long time before it fails
+                    new CreateTopicsOptions { RequestTimeout = TimeSpan.FromSeconds(10) });
             }
             catch (CreateTopicsException e) when (e.Results.All(r => r.Error.Code == ErrorCode.TopicAlreadyExists))
             {
