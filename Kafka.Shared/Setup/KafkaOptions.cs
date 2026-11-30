@@ -6,5 +6,6 @@ namespace RideHailing.Contracts.Setup
     {
         public const string Section = "Kafka";
         [Required] public string BootstrapServers { get; init; } = "";
+        public int MessageTimeoutMs { get; init; }
     }
 }
