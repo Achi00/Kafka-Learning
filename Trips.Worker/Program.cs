@@ -1,5 +1,6 @@
 using RideHailing.BuildingBlocks.Data;
 using RideHailing.BuildingBlocks.Data.Interfaces;
+using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts;
 using Trips.Worker;
@@ -20,6 +21,8 @@ builder.Services.AddOptions<KafkaConsumerOptions>()
 
 builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(connectionString));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+builder.Services.AddScoped<InboxRepository>();
 
 var host = builder.Build();
 host.Run();
