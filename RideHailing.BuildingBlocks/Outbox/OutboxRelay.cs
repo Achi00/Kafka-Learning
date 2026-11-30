@@ -99,7 +99,7 @@ namespace RideHailing.BuildingBlocks.Outbox
 
             return result >= 0;
         }
-
+        // TODO: add FailedAt permanent publish failures
         private async Task RelayLoopAsync(DbConnection connection, CancellationToken ct)
         {
             while (!ct.IsCancellationRequested)

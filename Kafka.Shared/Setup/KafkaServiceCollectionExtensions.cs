@@ -22,8 +22,6 @@ namespace RideHailing.Contracts.Setup
                     BootstrapServers = o.BootstrapServers,
                     Acks = Acks.All,
                     EnableIdempotence = true,
-                    // TEST remove later
-                    MessageTimeoutMs = 10000
                 }).Build();
             });
 
