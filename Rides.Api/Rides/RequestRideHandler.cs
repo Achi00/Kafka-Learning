@@ -4,6 +4,7 @@ using RideHailing.Contracts.Setup;
 using Rides.Api.Rides.Enums;
 using Rides.Api.Rides.Models;
 using Rides.Api.Rides.Repositories;
+using System.Text;
 using System.Text.Json;
 
 namespace Rides.Api.Rides
@@ -14,6 +15,10 @@ namespace Rides.Api.Rides
         private readonly RideRepository _rideRepository;
         private readonly OutboxRepository _outboxRepository;
         private readonly TimeProvider _time;
+
+        // checks for outbox message before publishing
+        // ~1MB
+        const int MaxSizeInBytes = 1024 * 1024; 
 
         public RequestRideHandler(IUnitOfWork unitOfWork, RideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider time)
         {
@@ -51,13 +56,21 @@ namespace Rides.Api.Rides
 
             await _rideRepository.CreateRide(ride);
 
+            string payload = JsonSerializer.Serialize(evt);
+            int payloadByteSize = Encoding.UTF8.GetByteCount(payload);
+            // check payload size
+            if (payloadByteSize > MaxSizeInBytes)
+            {
+                throw new InvalidOperationException($"Payload size ({payloadByteSize} bytes) exceeds the 1 MB limit.");
+            }
+
             await _outboxRepository.AddAsync(new OutboxMessage
             {
                 MessageId = evt.EventId,
                 Topic = Topics.RideEvents,
                 MessageKey = ride.Id.ToString(),
                 Type = nameof(RideRequested),
-                Payload = JsonSerializer.Serialize(evt)
+                Payload = payload
             });
 
             await _unitOfWork.CommitAsync(ct);
