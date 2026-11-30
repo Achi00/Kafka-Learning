@@ -4,6 +4,7 @@ using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts;
 using Trips.Worker;
+using Trips.Worker.Trips;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddHostedService<Worker>();
@@ -23,6 +24,9 @@ builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(con
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<InboxRepository>();
+builder.Services.AddScoped<TripRepository>();
+// business reaction to the event
+builder.Services.AddScoped<RideRequestedHandler>();
 
 var host = builder.Build();
 host.Run();
