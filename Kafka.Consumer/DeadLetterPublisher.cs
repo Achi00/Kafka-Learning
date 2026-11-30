@@ -1,6 +1,7 @@
 ﻿using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
 using System.Text;
 
@@ -10,11 +11,11 @@ namespace LocationService
     public sealed class DeadLetterPublisher
     {
         private readonly IProducer<string, string> _producer;
-        private readonly IOptions<DriverLocationConsumerOptions> _driverOptions;
+        private readonly IOptions<KafkaConsumerOptions> _driverOptions;
         private readonly ILogger<DeadLetterPublisher> _logger;
         public DeadLetterPublisher(
             IProducer<string, string> producer,
-            IOptions<DriverLocationConsumerOptions> driverOptions,
+            IOptions<KafkaConsumerOptions> driverOptions,
             ILogger<DeadLetterPublisher> logger)
         {
             _producer = producer;

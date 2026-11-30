@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
@@ -13,7 +14,7 @@ namespace LocationService
     public sealed class DriverLocationConsumer(
         IOptions<KafkaOptions> options,
         IServiceScopeFactory scopeFactory,
-        IOptions<DriverLocationConsumerOptions> driverOptions,
+        IOptions<KafkaConsumerOptions> driverOptions,
         DeadLetterPublisher deadLetters,
         ILogger<DriverLocationConsumer> logger) : BackgroundService
     {
