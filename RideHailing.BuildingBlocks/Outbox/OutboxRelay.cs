@@ -24,6 +24,8 @@ namespace RideHailing.BuildingBlocks.Outbox
         private const int BatchSize = 100;
         private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(1);
         private static readonly TimeSpan StandbyDelay = TimeSpan.FromSeconds(5);
+        // tracking failures for adjustable backoff timer
+        private int _consecutiveFailures;
 
 
         public OutboxRelay(
@@ -113,7 +115,20 @@ namespace RideHailing.BuildingBlocks.Outbox
                 """, new { BatchSize })).ToList();
 
                 // publish to broker
-                var published = await PublishBatchAsync(connection, batch, ct);
+                var (published, failed)= await PublishBatchAsync(connection, batch, ct);
+
+                // in case failed increase delay of waiting time
+                if (failed)
+                {
+                    _consecutiveFailures++;
+                    var delay = TimeSpan.FromSeconds(Math.Min(30, Math.Pow(2, _consecutiveFailures - 1)));
+                    _logger.LogWarning("Publishing failing ({Failures} in a row), backing off {Delay}", _consecutiveFailures, delay);
+                    await Task.Delay(delay, ct);
+                    continue;
+                }
+
+                // reset for nex message
+                _consecutiveFailures = 0;
 
                 // compare count of published to original batch size, if not full batch wait(empty, failled...)
                 // if full batch more is waiting probably, go again!!
@@ -125,7 +140,7 @@ namespace RideHailing.BuildingBlocks.Outbox
         }
 
         // publish messages to broker
-        private async Task<int> PublishBatchAsync(DbConnection connection, List<OutboxMessage> batch, CancellationToken ct)
+        private async Task<(int Published, bool Failed)> PublishBatchAsync(DbConnection connection, List<OutboxMessage> batch, CancellationToken ct)
         {
             var published = 0;
 
@@ -154,7 +169,7 @@ namespace RideHailing.BuildingBlocks.Outbox
                     """, new { message.Sequence, Error = ex.Message[..Math.Min(ex.Message.Length, 2000)] });
 
                     _logger.LogWarning(ex, "Publish failed for outbox {Sequence}; stopping batch to keep order", message.Sequence);
-                    return published;
+                    return (published, true);
                 }
 
                 await connection.ExecuteAsync(
@@ -164,7 +179,7 @@ namespace RideHailing.BuildingBlocks.Outbox
                 published++;
             }
 
-            return published;
+            return (published, false);
         }
     }
 }

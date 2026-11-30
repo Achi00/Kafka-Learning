@@ -17,8 +17,8 @@ namespace Rides.Api.Rides
         private readonly TimeProvider _time;
 
         // checks for outbox message before publishing
-        // ~1MB
-        const int MaxSizeInBytes = 1024 * 1024; 
+        // less than 1MB, safe margin for overhead
+        const int MaxSizeInBytes = 900 * 1024; 
 
         public RequestRideHandler(IUnitOfWork unitOfWork, RideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider time)
         {
