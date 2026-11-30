@@ -172,9 +172,7 @@ namespace RideHailing.BuildingBlocks.Outbox
                     return (published, true);
                 }
 
-                // temporary
-                Environment.FailFast("crash after publish, before mark");
-
+                // maked as proccessed in db after publishing to broker
                 await connection.ExecuteAsync(
                     "UPDATE dbo.OutboxMessages SET ProcessedAt = SYSUTCDATETIME() WHERE Sequence = @Sequence",
                     new { message.Sequence });
