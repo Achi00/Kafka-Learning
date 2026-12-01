@@ -9,6 +9,7 @@ namespace Trips.Worker.Trips
         private readonly IUnitOfWork _unitOfWork;
         private readonly InboxRepository _inboxRepository;
         private readonly TripRepository _tripRepository;
+        private readonly ILogger<RideRequestedHandler> _logger;
 
         public RideRequestedHandler(IUnitOfWork unitOfWork, InboxRepository inboxRepository, TripRepository tripRepository)
         {
@@ -20,7 +21,24 @@ namespace Trips.Worker.Trips
 
         public async Task HandleAsync(Guid messageId, RideRequested evt, CancellationToken ct)
         {
+            await _unitOfWork.BeginAsync(ct);
 
+            if (!await _inboxRepository.TryAddAsync(new InboxMessage(messageId, Consumer)))
+            {
+                _logger.LogInformation("Duplicate {MessageId} for ride {RideId}, skipping", messageId, evt.RideId);
+                // scope disposal rolls the transaction back
+                return;
+            }
+
+            await _tripRepository.CreateTripAsync(new Trip
+            {
+                RideId = evt.RideId,
+                RiderId = evt.RiderId,
+                PickupLat = evt.PickupLat,
+                PickupLng = evt.PickupLng,
+                Status = TripStatus.AwaitingDriver,
+                RequestedAt = evt.RequestedAt.UtcDateTime
+            });
         }
     }
 }
