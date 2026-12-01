@@ -11,11 +11,12 @@ namespace Trips.Worker.Trips
         private readonly TripRepository _tripRepository;
         private readonly ILogger<RideRequestedHandler> _logger;
 
-        public RideRequestedHandler(IUnitOfWork unitOfWork, InboxRepository inboxRepository, TripRepository tripRepository)
+        public RideRequestedHandler(IUnitOfWork unitOfWork, InboxRepository inboxRepository, TripRepository tripRepository, ILogger<RideRequestedHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;
             _tripRepository = tripRepository;
+            _logger = logger;
         }
         // consumer name is per handler with "." seperator
         private const string Consumer = "trip-service.ride-requested";

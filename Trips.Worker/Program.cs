@@ -3,6 +3,7 @@ using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts;
+using RideHailing.Contracts.Setup;
 using Trips.Worker;
 using Trips.Worker.Messaging;
 using Trips.Worker.Trips;
@@ -13,7 +14,6 @@ builder.Services.AddHostedService<Worker>();
 var connectionString = builder.Configuration.GetConnectionString("TripServiceDb")
     ?? throw new InvalidOperationException("Connection string 'TripServiceDb' is missing.");
 
-builder.Services.AddKafka();
 
 builder.Services.AddKafka();
 builder.Services.AddOptions<KafkaConsumerOptions>()
