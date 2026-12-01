@@ -14,6 +14,8 @@ builder.Services.AddHostedService<Worker>();
 var connectionString = builder.Configuration.GetConnectionString("TripServiceDb")
     ?? throw new InvalidOperationException("Connection string 'TripServiceDb' is missing.");
 
+Console.WriteLine(connectionString);
+
 
 builder.Services.AddKafka();
 builder.Services.AddOptions<KafkaConsumerOptions>()
