@@ -4,6 +4,7 @@ using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts;
 using Trips.Worker;
+using Trips.Worker.Messaging;
 using Trips.Worker.Trips;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -27,6 +28,10 @@ builder.Services.AddScoped<InboxRepository>();
 builder.Services.AddScoped<TripRepository>();
 // business reaction to the event
 builder.Services.AddScoped<RideRequestedHandler>();
+
+// dlq and ride event worker
+builder.Services.AddSingleton<DeadLetterPublisher>();
+builder.Services.AddHostedService<RideEventsConsumer>();
 
 var host = builder.Build();
 host.Run();

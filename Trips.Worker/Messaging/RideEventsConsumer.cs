@@ -86,6 +86,7 @@ namespace Trips.Worker.Messaging
                 return;
             }
 
+            // TODO: if we add RideCancelled event later or more, maybe new solutions is needed
             switch (messageType)
             {
                 // ride request event
@@ -94,7 +95,7 @@ namespace Trips.Worker.Messaging
                     break;
 
                 default:
-                    // valid event we dont care about yet!!
+                    // valid event we dont care about yet!! unknown event or type
                     logger.LogDebug("Ignoring {MessageType} at p{Partition} o{Offset}",
                         messageType, cr.Partition.Value, cr.Offset.Value);
                     break;
