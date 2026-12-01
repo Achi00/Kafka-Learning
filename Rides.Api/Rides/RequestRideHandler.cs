@@ -1,6 +1,7 @@
 ﻿using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Rides;
 using Rides.Api.Rides.Enums;
 using Rides.Api.Rides.Models;
 using Rides.Api.Rides.Repositories;
