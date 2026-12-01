@@ -1,11 +1,10 @@
 ﻿using Confluent.Kafka;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
 using System.Text;
 
-namespace LocationService
+namespace RideHailing.BuildingBlocks.Kafka
 {
     // failed messages
     public sealed class DeadLetterPublisher
@@ -46,7 +45,7 @@ namespace LocationService
 
             // produce message, even if it is for dead queue it is only way to move it away based on topic!!!
             await _producer.ProduceAsync(
-                Topics.DeadLetter(_consumerOptions.Value.GroupId, sourceTopic), 
+                Topics.DeadLetter(_consumerOptions.Value.GroupId, sourceTopic),
                 new Message<string, string>
                 {
                     Key = cr.Message.Key,
