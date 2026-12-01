@@ -14,10 +14,20 @@ namespace Trips.Worker.Trips
 
         public Task CreateTripAsync(Trip trip)
         {
+            var parameters = new
+            {
+                trip.RideId,
+                trip.RiderId,
+                trip.PickupLat,
+                trip.PickupLng,
+                Status = trip.Status.ToString(),
+                trip.RequestedAt
+            };
+
             return _unitOfWork.Connection.ExecuteAsync("""
                 INSERT INTO dbo.Trips (RideId, RiderId, PickupLat, PickupLng, Status, RequestedAt)
             VALUES (@RideId, @RiderId, @PickupLat, @PickupLng, @Status, @RequestedAt)
-            """, trip, _unitOfWork.Transaction);
+            """, parameters, _unitOfWork.Transaction);
         }
     }
 }

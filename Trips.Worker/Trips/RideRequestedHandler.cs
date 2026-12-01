@@ -17,6 +17,7 @@ namespace Trips.Worker.Trips
             _inboxRepository = inboxRepository;
             _tripRepository = tripRepository;
         }
+        // consumer name is per handler with "." seperator
         private const string Consumer = "trip-service.ride-requested";
 
         public async Task HandleAsync(Guid messageId, RideRequested evt, CancellationToken ct)
@@ -39,6 +40,10 @@ namespace Trips.Worker.Trips
                 Status = TripStatus.AwaitingDriver,
                 RequestedAt = evt.RequestedAt.UtcDateTime
             });
+
+            await _unitOfWork.CommitAsync(ct);
+
+            _logger.LogInformation("Trip created for ride {RideId}", evt.RideId);
         }
     }
 }
