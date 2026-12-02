@@ -6,7 +6,7 @@ using RideHailing.Contracts.Setup;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Json;
-using Trips.Worker.Trips;
+using Trips.Worker.Trips.Handlers;
 
 namespace Trips.Worker.Messaging
 {

@@ -29,5 +29,12 @@ namespace Trips.Worker.Trips
             VALUES (@RideId, @RiderId, @PickupLat, @PickupLng, @Status, @RequestedAt)
             """, parameters, _unitOfWork.Transaction);
         }
+
+        public Task<int?> TryCancelAsync(Guid rideId) =>
+            _unitOfWork.Connection.QuerySingleOrDefaultAsync<int?>("""
+                UPDATE dbo.Trips SET Status = 'Cancelled', Version = Version + 1
+                OUTPUT inserted.Version
+                WHERE RideId = @RideId AND Status = 'AwaitingDriver'
+                """, new { RideId = rideId }, _unitOfWork.Transaction);
     }
 }

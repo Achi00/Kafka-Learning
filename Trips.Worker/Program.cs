@@ -6,6 +6,7 @@ using RideHailing.Contracts.Setup;
 using Trips.Worker;
 using Trips.Worker.Messaging;
 using Trips.Worker.Trips;
+using Trips.Worker.Trips.Handlers;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Services.AddHostedService<Worker>();

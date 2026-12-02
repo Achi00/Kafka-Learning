@@ -2,7 +2,7 @@
 using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.Contracts.Rides;
 
-namespace Trips.Worker.Trips
+namespace Trips.Worker.Trips.Handlers
 {
     public sealed class RideRequestedHandler
     {
