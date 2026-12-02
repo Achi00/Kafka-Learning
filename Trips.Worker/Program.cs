@@ -2,7 +2,6 @@ using RideHailing.BuildingBlocks.Data;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Kafka;
-using RideHailing.Contracts;
 using RideHailing.Contracts.Setup;
 using Trips.Worker;
 using Trips.Worker.Messaging;
