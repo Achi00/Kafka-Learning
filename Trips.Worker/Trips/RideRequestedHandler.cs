@@ -40,6 +40,7 @@ namespace Trips.Worker.Trips
                 PickupLng = evt.PickupLng,
                 Status = TripStatus.AwaitingDriver,
                 RequestedAt = evt.RequestedAt.UtcDateTime,
+                // version is counter for each trip, to track how many changes it has gone through, all starts as 1
                 Version = 1
             });
 
