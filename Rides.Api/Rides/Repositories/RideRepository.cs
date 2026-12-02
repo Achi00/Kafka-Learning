@@ -37,9 +37,9 @@ namespace Rides.Api.Rides.Repositories
         }
 
         // set status on requested ride
-        public Task TryCancelAsync(Guid rideId)
+        public async Task<string?> TryCancelAsync(Guid rideId)
         {
-            return _unitOfWork.Connection.QuerySingleOrDefaultAsync<string>("""
+            return await _unitOfWork.Connection.QuerySingleOrDefaultAsync<string>("""
                 UPDATE dbo.Rides SET Status = 'Cancelled'
                 OUTPUT inserted.RiderId
                 WHERE Id = @RideId AND Status = 'Requested'

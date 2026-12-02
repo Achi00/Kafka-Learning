@@ -17,11 +17,11 @@ namespace Rides.Api.Rides.Handlers
             _rideRepository = rideRepository;
             _unitOfWork = unitOfWork;
         }
-        public async Task<Guid> HandleAsync(CancelRide command, CancellationToken ct)
+        public async Task<Guid> HandleAsync(Guid rideId, CancellationToken ct)
         {
             await _unitOfWork.BeginAsync(ct);
 
-            var riderId = await _rideRepository.g
+            var riderId = await _rideRepository.TryCancelAsync(rideId);
         }
     }
 }
