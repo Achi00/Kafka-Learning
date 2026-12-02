@@ -37,13 +37,13 @@ namespace Rides.Api.Rides.Repositories
         }
 
         // set status on requested ride
-        public async Task<string?> TryCancelAsync(Guid rideId)
+        public async Task<string?> TryCancelAsync(Guid rideId, string riderId)
         {
             return await _unitOfWork.Connection.QuerySingleOrDefaultAsync<string>("""
                 UPDATE dbo.Rides SET Status = 'Cancelled'
                 OUTPUT inserted.RiderId
-                WHERE Id = @RideId AND Status = 'Requested'
-            """, new { RideId = rideId }, _unitOfWork.Transaction);
+                HERE Id = @RideId AND RiderId = @RiderId AND Status = 'Requested'
+            """, new { RideId = rideId, RiderId = riderId }, _unitOfWork.Transaction);
         }
     }
 }

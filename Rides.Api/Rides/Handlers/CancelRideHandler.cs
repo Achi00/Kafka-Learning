@@ -2,7 +2,6 @@
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
-using Rides.Api.Rides.Commands;
 using Rides.Api.Rides.Repositories;
 using System.Text.Json;
 

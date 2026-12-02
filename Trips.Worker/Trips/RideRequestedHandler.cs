@@ -39,8 +39,10 @@ namespace Trips.Worker.Trips
                 PickupLat = evt.PickupLat,
                 PickupLng = evt.PickupLng,
                 Status = TripStatus.AwaitingDriver,
-                RequestedAt = evt.RequestedAt.UtcDateTime
+                RequestedAt = evt.RequestedAt.UtcDateTime,
+                Version = 1
             });
+
 
             await _unitOfWork.CommitAsync(ct);
 

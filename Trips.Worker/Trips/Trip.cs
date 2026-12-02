@@ -8,5 +8,6 @@
         public double PickupLng { get; init; }
         public required TripStatus Status { get; init; }
         public DateTime RequestedAt { get; init; }
+        public int Version { get; set; }
     }
 }
