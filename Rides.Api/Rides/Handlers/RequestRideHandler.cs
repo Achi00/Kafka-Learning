@@ -1,5 +1,6 @@
 ﻿using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
 using RideHailing.Contracts.Setup.Rides;
 using Rides.Api.Rides.Commands;
