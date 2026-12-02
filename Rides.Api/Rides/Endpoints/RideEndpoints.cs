@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Rides.Api.Rides.Models;
+using Rides.Api.Rides.Commands;
+using Rides.Api.Rides.Handlers;
 using Rides.Api.Rides.Models.DTOs;
 
 namespace Rides.Api.Rides.Endpoints
@@ -16,12 +17,21 @@ namespace Rides.Api.Rides.Endpoints
         }
 
         private static async Task<Created<RideCreatedResponse>> RequestRide(
-        RequestRide command,
-        RequestRideHandler handler,
-        CancellationToken ct)
+            RequestRide command,
+            RequestRideHandler handler,
+            CancellationToken ct)
         {
             var rideId = await handler.HandleAsync(command, ct);
             return TypedResults.Created($"/rides/{rideId}", new RideCreatedResponse(rideId));
         }
+
+        //private static async Task<Created<RideCreatedResponse>> CancelRide(
+        //    RequestRide command,
+        //    CancelRideHandler handler,
+        //    CancellationToken ct)
+        //{
+        //}
+
+
     }
 }

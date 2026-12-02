@@ -4,8 +4,8 @@ using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.BuildingBlocks.Outbox.Options;
 using RideHailing.Contracts.Setup;
-using Rides.Api.Rides;
 using Rides.Api.Rides.Endpoints;
+using Rides.Api.Rides.Handlers;
 using Rides.Api.Rides.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);

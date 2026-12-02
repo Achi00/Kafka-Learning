@@ -2,13 +2,14 @@
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Setup;
 using RideHailing.Contracts.Setup.Rides;
+using Rides.Api.Rides.Commands;
 using Rides.Api.Rides.Enums;
 using Rides.Api.Rides.Models;
 using Rides.Api.Rides.Repositories;
 using System.Text;
 using System.Text.Json;
 
-namespace Rides.Api.Rides
+namespace Rides.Api.Rides.Handlers
 {
     public sealed class RequestRideHandler
     {

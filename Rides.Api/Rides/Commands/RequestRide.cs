@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Rides.Api.Rides.Models
+namespace Rides.Api.Rides.Commands
 {
     public sealed record RequestRide(
         [Required, StringLength(50)] string RiderId,
