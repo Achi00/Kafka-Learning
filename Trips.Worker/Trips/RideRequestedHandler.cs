@@ -42,6 +42,9 @@ namespace Trips.Worker.Trips
                 RequestedAt = evt.RequestedAt.UtcDateTime
             });
 
+            // simulated crash after sending command to db but not commiting it
+            Environment.FailFast("boom");
+
             await _unitOfWork.CommitAsync(ct);
 
             _logger.LogInformation("Trip created for ride {RideId}", evt.RideId);

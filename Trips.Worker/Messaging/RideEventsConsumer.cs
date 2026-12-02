@@ -63,10 +63,6 @@ namespace Trips.Worker.Messaging
 
                     // sync async bridge, not uase await because we dont want to return this thread back to caller
                     ProcessAsync(cr, ct).GetAwaiter().GetResult();
-
-                    // simulated crash befor storeoffet
-                    Environment.FailFast("boom");
-
                     StoreOffset(consumer, cr);
                 }
             }
