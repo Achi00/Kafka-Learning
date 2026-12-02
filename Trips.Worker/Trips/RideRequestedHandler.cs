@@ -1,6 +1,6 @@
 ﻿using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Inbox;
-using RideHailing.Contracts.Setup.Rides;
+using RideHailing.Contracts.Rides;
 
 namespace Trips.Worker.Trips
 {

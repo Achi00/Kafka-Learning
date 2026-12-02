@@ -1,8 +1,8 @@
 ﻿using Confluent.Kafka;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
+using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
-using RideHailing.Contracts.Setup.Rides;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Json;
