@@ -2,6 +2,7 @@
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
+using Rides.Api.Rides.Commands;
 using Rides.Api.Rides.Repositories;
 using System.Text.Json;
 
@@ -19,18 +20,16 @@ namespace Rides.Api.Rides.Handlers
             _rideRepository = rideRepository;
             _unitOfWork = unitOfWork;
         }
-        public async Task<bool> HandleAsync(Guid rideId, CancellationToken ct)
+        public async Task<bool> HandleAsync(Guid rideId, CancelRide command, CancellationToken ct)
         {
             await _unitOfWork.BeginAsync(ct);
 
-            var riderId = await _rideRepository.TryCancelAsync(rideId);
-
-            if (string.IsNullOrWhiteSpace(riderId))
+            if (!await _rideRepository.TryCancelAsync(rideId, command.RiderId))
             {
                 return false;
             }
 
-            var evt = new RideCancelled(Guid.NewGuid(), rideId, riderId, DateTimeOffset.UtcNow);
+            var evt = new RideCancelled(Guid.NewGuid(), rideId, command.RiderId, DateTimeOffset.UtcNow);
 
             await _outboxRepository.AddAsync(new OutboxMessage
             {
