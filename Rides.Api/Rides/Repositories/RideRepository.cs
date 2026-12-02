@@ -42,7 +42,7 @@ namespace Rides.Api.Rides.Repositories
             var rows = await _unitOfWork.Connection.ExecuteAsync("""
                 UPDATE dbo.Rides SET Status = 'Cancelled'
                 OUTPUT inserted.RiderId
-                HERE Id = @RideId AND RiderId = @RiderId AND Status = 'Requested'
+                WHERE Id = @RideId AND RiderId = @RiderId AND Status = 'Requested'
             """, new { RideId = rideId, RiderId = riderId }, _unitOfWork.Transaction);
 
             // 0 = unknows, someone elses ride or not cancellable

@@ -30,9 +30,11 @@ namespace Trips.Worker.Trips
             """, parameters, _unitOfWork.Transaction);
         }
 
+        // returns version of trip
         public Task<int?> TryCancelAsync(Guid rideId) =>
             _unitOfWork.Connection.QuerySingleOrDefaultAsync<int?>("""
-                UPDATE dbo.Trips SET Status = 'Cancelled', Version = Version + 1
+                UPDATE dbo.Trips
+                SET Status = 'Cancelled', Version = Version + 1
                 OUTPUT inserted.Version
                 WHERE RideId = @RideId AND Status = 'AwaitingDriver'
                 """, new { RideId = rideId }, _unitOfWork.Transaction);
