@@ -8,6 +8,9 @@ using System.Text.Json;
 
 namespace Trips.Worker.Trips.Handlers
 {
+    // small orcestrator
+    // inbox checks if it have seen this message, small state mcahing checks if this change (cancellation) is allowed right now
+    // outbox message TripCancelled
     public sealed class RideCancelledHandler
     {
         private readonly IUnitOfWork _unitOfWork;
@@ -41,6 +44,7 @@ namespace Trips.Worker.Trips.Handlers
                 return;
             }
 
+            // cancellable only if ride status is "AwaitingDriver"
             var version = await _tripRepository.TryCancelAsync(evt.RideId);
 
             if (version is null)

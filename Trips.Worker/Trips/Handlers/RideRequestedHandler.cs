@@ -1,6 +1,9 @@
 ﻿using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Inbox;
+using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Rides;
+using RideHailing.Contracts.Setup;
+using System.Text.Json;
 
 namespace Trips.Worker.Trips.Handlers
 {
@@ -8,13 +11,20 @@ namespace Trips.Worker.Trips.Handlers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly InboxRepository _inboxRepository;
+        private readonly OutboxRepository _outboxRepository;
         private readonly TripRepository _tripRepository;
         private readonly ILogger<RideRequestedHandler> _logger;
 
-        public RideRequestedHandler(IUnitOfWork unitOfWork, InboxRepository inboxRepository, TripRepository tripRepository, ILogger<RideRequestedHandler> logger)
+        public RideRequestedHandler(
+            IUnitOfWork unitOfWork,
+            InboxRepository inboxRepository,
+            OutboxRepository outboxRepository, 
+            TripRepository tripRepository,
+            ILogger<RideRequestedHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;
+            _outboxRepository = outboxRepository;
             _tripRepository = tripRepository;
             _logger = logger;
         }
@@ -44,6 +54,15 @@ namespace Trips.Worker.Trips.Handlers
                 Version = 1
             });
 
+            var payload = JsonSerializer.Serialize(evt);
+
+            await _outboxRepository.AddAsync(new OutboxMessage
+            {
+                MessageKey = evt.EventId.ToString(),
+                Payload = payload,
+                Topic = Topics.RideEvents,
+                Type = nameof(RideRequested)
+            });
 
             await _unitOfWork.CommitAsync(ct);
 
