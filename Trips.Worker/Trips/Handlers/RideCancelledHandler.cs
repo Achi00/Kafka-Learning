@@ -55,20 +55,25 @@ namespace Trips.Worker.Trips.Handlers
                 return;
             }
 
-            var payload = JsonSerializer.Serialize(evt);
-
-            var cancelled = new TripCancelled(Guid.NewGuid(), evt.RideId, version.Value, DateTimeOffset.UtcNow);
+            var cancelled = new TripCancelled(
+                EventId: Guid.NewGuid(),
+                RideId: evt.RideId,
+                Version: version.Value,
+                CancelledAt: DateTimeOffset.UtcNow
+            );
 
             await _outboxRepository.AddAsync(new OutboxMessage
             {
-                MessageId = evt.EventId,
+                MessageId = cancelled.EventId,
                 Topic = Topics.TripEvents,
-                MessageKey = evt.EventId.ToString(),
+                MessageKey = evt.RideId.ToString(),
                 Type = nameof(TripCancelled),
-                Payload = payload
+                Payload = JsonSerializer.Serialize(cancelled)
             });
 
             await _unitOfWork.CommitAsync(ct);
+
+            _logger.LogInformation("Trip {RideId} cancelled, version {Version}", evt.RideId, version.Value);
         }
     }
 }

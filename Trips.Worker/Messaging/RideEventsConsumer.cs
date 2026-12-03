@@ -11,6 +11,7 @@ using RideHailing.BuildingBlocks.Validations;
 
 namespace Trips.Worker.Messaging
 {
+    // reads ride-events
     public sealed class RideEventsConsumer(
     IOptions<KafkaOptions> kafkaOptions,
     IOptions<KafkaConsumerOptions> consumerOptions,
