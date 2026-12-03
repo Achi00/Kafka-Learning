@@ -93,6 +93,9 @@ namespace Trips.Worker.Messaging
                 case nameof(RideRequested):
                     await HandleRideRequestedAsync(cr, messageId, ct);
                     break;
+                case nameof(RideCancelled):
+                    await HandleRideCancelledAsync(cr, messageId, ct);
+                    break;
 
                 default:
                     // valid event we dont care about yet!! unknown event or type
@@ -122,7 +125,26 @@ namespace Trips.Worker.Messaging
             var handler = scope.ServiceProvider.GetRequiredService<RideRequestedHandler>();
             await handler.HandleAsync(messageId, evt, ct);
         }
+        private async Task HandleRideCancelledAsync(ConsumeResult<string, string> cr, Guid messageId, CancellationToken ct)
+        {
+            RideCancelled evt;
+            try
+            {
+                evt = JsonSerializer.Deserialize<RideCancelled>(cr.Message.Value, JsonOptions)
+                      ?? throw new JsonException("Payload deserialized to null");
+            }
+            catch (Exception ex) when (ex is JsonException or ValidationException)
+            {
+                await deadLetters.PublishAsync(cr, Topics.RideEvents, ex, ct);
+                return;
+            }
 
+            await using var scope = scopeFactory.CreateAsyncScope();
+            var handler = scope.ServiceProvider.GetRequiredService<RideCancelledHandler>();
+            await handler.HandleAsync(messageId, evt, ct);
+        }
+
+        // validation, only tide to one event, needs fixing
         private static void Validate(RideRequested e)
         {
             if (e.EventId == Guid.Empty) throw new ValidationException("EventId is empty");

@@ -3,6 +3,7 @@ using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Trips;
 using System.Text.Json;
 
 namespace Trips.Worker.Trips.Handlers
@@ -54,14 +55,27 @@ namespace Trips.Worker.Trips.Handlers
                 Version = 1
             });
 
-            var payload = JsonSerializer.Serialize(evt);
+            // create trip event
+            var created = new TripCreated(
+                // its own identity, not the incoming message-id, newly created here!!!
+                EventId: Guid.NewGuid(),
+                RideId: evt.RideId,
+                RiderId: evt.RiderId,
+                PickupLat: evt.PickupLat,
+                PickupLng: evt.PickupLng,
+                // version is counter for each trip, to track how many changes it has gone through, all starts as 1
+                Version: 1,
+                CreatedAt: DateTimeOffset.UtcNow
+            );
 
+            // passing created trip event to outbox not ride event!!!
             await _outboxRepository.AddAsync(new OutboxMessage
             {
-                MessageKey = evt.EventId.ToString(),
-                Payload = payload,
-                Topic = Topics.RideEvents,
-                Type = nameof(RideRequested)
+                MessageId = created.EventId,
+                Topic = Topics.TripEvents,
+                MessageKey = evt.RideId.ToString(),
+                Type = nameof(TripCreated),
+                Payload = JsonSerializer.Serialize(created)
             });
 
             await _unitOfWork.CommitAsync(ct);
