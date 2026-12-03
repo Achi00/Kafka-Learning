@@ -7,6 +7,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Json;
 using Trips.Worker.Trips.Handlers;
+using RideHailing.BuildingBlocks.Validations;
 
 namespace Trips.Worker.Messaging
 {
@@ -108,16 +109,11 @@ namespace Trips.Worker.Messaging
         // deserialize event, in case of invalid json format pass to dlq else pass to hanlder
         private async Task HandleRideRequestedAsync(ConsumeResult<string, string> cr, Guid messageId, CancellationToken ct)
         {
-            RideRequested evt;
-            try
+            RideRequested? evt = await DeserializeOrDeadLetterAsync<RideRequested>(cr, e => e.Validate(), ct);
+
+            if (evt is null)
             {
-                evt = JsonSerializer.Deserialize<RideRequested>(cr.Message.Value, JsonOptions)
-                      ?? throw new JsonException("Payload deserialized to null");
-                Validate(evt);
-            }
-            catch (Exception ex) when (ex is JsonException or ValidationException)
-            {
-                await deadLetters.PublishAsync(cr, Topics.RideEvents, ex, ct);
+                // already send to dlq from DeserializeOrDeadLetterAsync
                 return;
             }
 
@@ -127,21 +123,12 @@ namespace Trips.Worker.Messaging
         }
         private async Task HandleRideCancelledAsync(ConsumeResult<string, string> cr, Guid messageId, CancellationToken ct)
         {
-            RideCancelled? evt;
-            try
-            {
-                 evt = JsonSerializer.Deserialize<RideCancelled>(cr.Message.Value, JsonOptions);
+            // validate with extension method
+            RideCancelled? evt = await DeserializeOrDeadLetterAsync<RideCancelled>(cr, e => e.Validate(), ct);
 
-                if (evt is null)
-                {
-                    // already send to dlq
-                    return;
-                }
-            }
-            catch (Exception ex) when (ex is JsonException or ValidationException)
+            if (evt is null)
             {
-                // publish to dlq
-                await deadLetters.PublishAsync(cr, Topics.RideEvents, ex, ct);
+                // already send to dlq from DeserializeOrDeadLetterAsync
                 return;
             }
 
@@ -150,14 +137,23 @@ namespace Trips.Worker.Messaging
             await handler.HandleAsync(messageId, evt, ct);
         }
 
-        // validation, only tide to one event, needs fixing
-        private static void Validate(RideRequested e)
+        // helper for deserialization, if invalid json send straight to dlq, validation passed as delegate whihc is extension method of event
+        private async Task<T?> DeserializeOrDeadLetterAsync<T>(
+            ConsumeResult<string, string> cr, Action<T> validate, CancellationToken ct) where T : class
         {
-            if (e.EventId == Guid.Empty) throw new ValidationException("EventId is empty");
-            if (e.RideId == Guid.Empty) throw new ValidationException("RideId is empty");
-            if (string.IsNullOrWhiteSpace(e.RiderId)) throw new ValidationException("RiderId is empty");
-            if (e.PickupLat is < -90 or > 90) throw new ValidationException($"PickupLat out of range: {e.PickupLat}");
-            if (e.PickupLng is < -180 or > 180) throw new ValidationException($"PickupLng out of range: {e.PickupLng}");
+            try
+            {
+                var evt = JsonSerializer.Deserialize<T>(cr.Message.Value, JsonOptions)
+                          ?? throw new JsonException("Payload deserialized to null");
+
+                validate(evt);
+                return evt;
+            }
+            catch (Exception ex) when (ex is JsonException or ValidationException)
+            {
+                await deadLetters.PublishAsync(cr, Topics.RideEvents, ex, ct);
+                return null;
+            }
         }
 
         private static bool TryReadHeader(ConsumeResult<string, string> cr, string key, out string value)
