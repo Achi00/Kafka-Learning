@@ -36,6 +36,7 @@ builder.Services.AddScoped<OutboxRepository>();
 builder.Services.AddScoped<TripRepository>();
 // business reaction to the event
 builder.Services.AddScoped<RideRequestedHandler>();
+builder.Services.AddScoped<RideCancelledHandler>();
 
 // dlq and ride event worker
 builder.Services.AddSingleton<DeadLetterPublisher>();
