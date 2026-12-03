@@ -127,14 +127,20 @@ namespace Trips.Worker.Messaging
         }
         private async Task HandleRideCancelledAsync(ConsumeResult<string, string> cr, Guid messageId, CancellationToken ct)
         {
-            RideCancelled evt;
+            RideCancelled? evt;
             try
             {
-                evt = JsonSerializer.Deserialize<RideCancelled>(cr.Message.Value, JsonOptions)
-                      ?? throw new JsonException("Payload deserialized to null");
+                 evt = JsonSerializer.Deserialize<RideCancelled>(cr.Message.Value, JsonOptions);
+
+                if (evt is null)
+                {
+                    // already send to dlq
+                    return;
+                }
             }
             catch (Exception ex) when (ex is JsonException or ValidationException)
             {
+                // publish to dlq
                 await deadLetters.PublishAsync(cr, Topics.RideEvents, ex, ct);
                 return;
             }
