@@ -20,7 +20,7 @@ namespace Rides.Api.Rides.Handlers
             _rideRepository = rideRepository;
             _unitOfWork = unitOfWork;
         }
-        public async Task<bool> HandleAsync(Guid rideId, CancelRide command, CancellationToken ct)
+        public async Task<bool> HandleAsync(Guid rideId, CancellRide command, CancellationToken ct)
         {
             await _unitOfWork.BeginAsync(ct);
 

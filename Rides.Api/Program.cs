@@ -27,6 +27,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<RideRepository>();
 builder.Services.AddScoped<OutboxRepository>();
 builder.Services.AddScoped<RequestRideHandler>();
+builder.Services.AddScoped<CancelRideHandler>();
 // register worker
 builder.Services.AddHostedService<OutboxRelay>();
 builder.Services.AddKafka();

@@ -13,6 +13,8 @@ namespace Rides.Api.Rides.Endpoints
 
             rides.MapPost("/", RequestRide).WithName("RequestRide");
 
+            rides.MapPost("/{rideId:guid}/cancel", CancelRide).WithName("CancelRide");
+
             return app;
         }
 
@@ -25,12 +27,15 @@ namespace Rides.Api.Rides.Endpoints
             return TypedResults.Created($"/rides/{rideId}", new RideCreatedResponse(rideId));
         }
 
-        //private static async Task<Created<RideCreatedResponse>> CancelRide(
-        //    RequestRide command,
-        //    CancelRideHandler handler,
-        //    CancellationToken ct)
-        //{
-        //}
+        private static async Task<Results<NoContent, NotFound>> CancelRide(
+            Guid rideId,
+            CancellRide command,
+            CancelRideHandler handler,
+            CancellationToken ct)
+        {
+            var cancelled = await handler.HandleAsync(rideId, command, ct);
+            return cancelled ? TypedResults.NoContent() : TypedResults.NotFound();
+        }
 
 
     }
