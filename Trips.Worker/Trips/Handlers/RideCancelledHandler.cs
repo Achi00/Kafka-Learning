@@ -41,6 +41,7 @@ namespace Trips.Worker.Trips.Handlers
             if (!await _inboxRepository.TryAddAsync(new InboxMessage(messageId, Consumer)))
             {
                 // duplicate
+                _logger.LogInformation("Duplicate {MessageId} for ride {RideId}, skipping", messageId, evt.RideId);
                 return;
             }
 
@@ -70,6 +71,9 @@ namespace Trips.Worker.Trips.Handlers
                 Type = nameof(TripCancelled),
                 Payload = JsonSerializer.Serialize(cancelled)
             });
+
+            // for testing
+            Environment.FailFast("Boom");
 
             await _unitOfWork.CommitAsync(ct);
 
