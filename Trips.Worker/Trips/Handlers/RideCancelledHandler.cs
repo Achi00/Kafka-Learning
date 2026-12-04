@@ -72,9 +72,6 @@ namespace Trips.Worker.Trips.Handlers
                 Payload = JsonSerializer.Serialize(cancelled)
             });
 
-            // for testing
-            Environment.FailFast("Boom");
-
             await _unitOfWork.CommitAsync(ct);
 
             _logger.LogInformation("Trip {RideId} cancelled, version {Version}", evt.RideId, version.Value);
