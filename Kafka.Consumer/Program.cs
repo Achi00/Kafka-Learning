@@ -1,12 +1,13 @@
-﻿using Confluent.Kafka;
-using LocationService;
+﻿using LocationService;
 using LocationService.Handlers;
 using LocationService.Storege;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
+using StackExchange.Redis;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -20,6 +21,9 @@ builder.Services.AddSingleton<IDriverLocationStore, InMemoryDriverLocationStore>
 builder.Services.AddScoped<IDriverLocationHandler, DriverLocationHandler>();
 builder.Services.AddSingleton<DeadLetterPublisher>();
 builder.Services.AddHostedService<DriverLocationConsumer>();
+
+builder.Services.AddSingleton<IConnectionMultiplexer>(
+    ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis")!));
 
 var host = builder.Build();
 
