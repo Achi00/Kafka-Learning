@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package locations;
+option csharp_namespace = "RideHailing.Contracts.Locations";
+
+service DriverLocator {
+  rpc FindNearbyDrivers (NearbyDriversRequest) returns (NearbyDriversResponse);
+}
+
+message NearbyDriversRequest {
+  double lat = 1;
+  double lng = 2;
+  double radius_km = 3;
+  int32 limit = 4;
+}
+
+message NearbyDriver {
+  string driver_id = 1;
+  double distance_km = 2;
+}
+
+message NearbyDriversResponse {
+  repeated NearbyDriver drivers = 1;
+}
