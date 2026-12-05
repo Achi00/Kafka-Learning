@@ -16,9 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Kafka.Shared\RideHailing.Contracts.csproj" />
     <ProjectReference Include="..\RideHailing.BuildingBlocks\RideHailing.BuildingBlocks.csproj" />
-	<Protobuf Include="..\Kafka.Shared\Protos\driver_locator.proto"
-			GrpcServices="Server"
-			Link="Protos\driver_locator.proto" />
+	<Protobuf Include="..\Kafka.Shared\Protos\driver_locator.proto" GrpcServices="Server" Link="Protos\driver_locator.proto" />
   </ItemGroup>
 
   <ItemGroup>
