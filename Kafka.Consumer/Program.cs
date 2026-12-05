@@ -17,13 +17,16 @@ builder.Services.AddOptions<KafkaConsumerOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
-builder.Services.AddSingleton<IDriverLocationStore, InMemoryDriverLocationStore>();
+builder.Services.AddSingleton<IDriverLocationStore, RedisDriverLocationStore>();
 builder.Services.AddScoped<IDriverLocationHandler, DriverLocationHandler>();
 builder.Services.AddSingleton<DeadLetterPublisher>();
 builder.Services.AddHostedService<DriverLocationConsumer>();
 
 builder.Services.AddSingleton<IConnectionMultiplexer>(
-    ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis")!));
+    ConnectionMultiplexer.Connect(
+        builder.Configuration["Redis:ConnectionString"]!
+    )
+);
 
 var host = builder.Build();
 

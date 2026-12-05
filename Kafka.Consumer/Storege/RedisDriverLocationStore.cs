@@ -22,7 +22,7 @@ namespace LocationService.Storege
             {
                 _latest[incoming.DriverId] = incoming;
 
-                // using redis geo
+                // using redis geo, updates existing location of driver if exists
                 await _db.GeoAddAsync(AvailableKey, new GeoEntry(incoming.Lng, incoming.Lat, incoming.DriverId));
                 return ApplyResult.Applied;
             }
