@@ -5,22 +5,22 @@ namespace LocationService.Storege
     public sealed class InMemoryDriverLocationStore : IDriverLocationStore
     {
         // singleton memory store
-        private Dictionary<string, DriverLocation> latest = new();
+        private Dictionary<string, DriverLocation> _latest = new();
 
-        public ApplyResult TryApply(DriverLocation incoming)
+        public Task<ApplyResult> TryApply(DriverLocation incoming)
         {
-            if (!latest.TryGetValue(incoming.DriverId, out var current) || incoming.Timestamp > current.Timestamp)
+            if (!_latest.TryGetValue(incoming.DriverId, out var current) || incoming.Timestamp > current.Timestamp)
             {
-                latest[incoming.DriverId] = incoming;
-                return ApplyResult.Applied;
+                _latest[incoming.DriverId] = incoming;
+                return Task.FromResult(ApplyResult.Applied);
             }
             
             if (current.EventId == incoming.EventId)
             {
-                return ApplyResult.Duplicate;
+                return Task.FromResult(ApplyResult.Duplicate);
             }
 
-            return ApplyResult.Stale;
+            return Task.FromResult(ApplyResult.Stale);
 
         }
     }

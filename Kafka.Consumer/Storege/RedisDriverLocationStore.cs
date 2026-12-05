@@ -16,9 +16,23 @@ namespace LocationService.Storege
             _redis = redis;
             _db = _redis.GetDatabase();
         }
-        public ApplyResult TryApply(DriverLocation incoming)
+        public async Task<ApplyResult> TryApply(DriverLocation incoming)
         {
-            throw new NotImplementedException();
+            if (!_latest.TryGetValue(incoming.DriverId, out var current) || incoming.Timestamp > current.Timestamp)
+            {
+                _latest[incoming.DriverId] = incoming;
+
+                // using redis geo
+                await _db.GeoAddAsync(AvailableKey, new GeoEntry(incoming.Lng, incoming.Lat, incoming.DriverId));
+                return ApplyResult.Applied;
+            }
+
+            if (current.EventId == incoming.EventId)
+            {
+                return ApplyResult.Duplicate;
+            }
+
+            return ApplyResult.Stale;
         }
     }
 }

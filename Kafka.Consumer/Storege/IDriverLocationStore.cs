@@ -4,7 +4,7 @@ namespace LocationService.Storege
 {
     public interface IDriverLocationStore
     {
-        ApplyResult TryApply(DriverLocation incoming);
+        Task<ApplyResult> TryApply(DriverLocation incoming);
     }
 
     // state of message type: DriverLocation
