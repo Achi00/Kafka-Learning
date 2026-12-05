@@ -1,6 +1,8 @@
 ﻿namespace RideHailing.Contracts.Redis
 {
-    public sealed class DriverIndexKeys
+    public static class DriverIndexKeys
     {
+        public const string Available = "drivers:available";
+        public const string LastSeen = "drivers:lastseen";
     }
 }
