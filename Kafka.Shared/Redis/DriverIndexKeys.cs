@@ -1,6 +1,6 @@
 ﻿namespace RideHailing.Contracts.Redis
 {
-    public sealed class RedisKeys
+    public sealed class DriverIndexKeys
     {
     }
 }
