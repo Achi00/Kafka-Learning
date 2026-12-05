@@ -10,7 +10,9 @@ using StackExchange.Redis;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddKafka();
+
 builder.Services.AddGrpc();
+builder.Services.AddGrpcReflection();
 builder.Services.AddOptions<KafkaConsumerOptions>()
     .BindConfiguration(KafkaConsumerOptions.Section)
     .ValidateDataAnnotations()
@@ -28,6 +30,11 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(
 );
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapGrpcReflectionService();
+}
 
 var kafka = app.Services.GetRequiredService<IOptions<KafkaOptions>>().Value;
 var consumerOptions = app.Services.GetRequiredService<IOptions<KafkaConsumerOptions>>().Value;
