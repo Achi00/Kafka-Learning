@@ -1,31 +1,31 @@
 ﻿using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
+using Rides.Api.Rides.Commands;
 using Rides.Api.Rides.Enums;
 using Rides.Api.Rides.Models;
 using Rides.Api.Rides.Repositories;
 using System.Text;
 using System.Text.Json;
 
-namespace Rides.Api.Rides
+namespace Rides.Api.Rides.Handlers
 {
     public sealed class RequestRideHandler
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly RideRepository _rideRepository;
         private readonly OutboxRepository _outboxRepository;
-        private readonly TimeProvider _time;
 
         // checks for outbox message before publishing
         // less than 1MB, safe margin for overhead
         const int MaxSizeInBytes = 900 * 1024; 
 
-        public RequestRideHandler(IUnitOfWork unitOfWork, RideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider time)
+        public RequestRideHandler(IUnitOfWork unitOfWork, RideRepository rideRepository, OutboxRepository outboxRepository)
         {
             _outboxRepository = outboxRepository;
             _rideRepository = rideRepository;
             _unitOfWork = unitOfWork;
-            _time = time;
         }
 
         public async Task<Guid> HandleAsync(RequestRide command, CancellationToken ct)

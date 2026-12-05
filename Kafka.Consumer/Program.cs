@@ -5,13 +5,14 @@ using LocationService.Storege;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
 
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddKafka();
-builder.Services.AddOptions<DriverLocationConsumerOptions>()
-    .BindConfiguration(DriverLocationConsumerOptions.Section)
+builder.Services.AddOptions<KafkaConsumerOptions>()
+    .BindConfiguration(KafkaConsumerOptions.Section)
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
@@ -23,7 +24,7 @@ builder.Services.AddHostedService<DriverLocationConsumer>();
 var host = builder.Build();
 
 var kafka = host.Services.GetRequiredService<IOptions<KafkaOptions>>().Value;
-var consumerOptions = host.Services.GetRequiredService<IOptions<DriverLocationConsumerOptions>>().Value;
+var consumerOptions = host.Services.GetRequiredService<IOptions<KafkaConsumerOptions>>().Value;
 
 await KafkaConfig.EnsureTopicAsync(kafka.BootstrapServers, Topics.DriverLocations, Topics.DriverLocationsPartitions);
 // dynamic changinf dlq and retry

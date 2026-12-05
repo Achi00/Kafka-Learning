@@ -11,6 +11,8 @@ using System.Text;
 
 namespace RideHailing.BuildingBlocks.Outbox
 {
+    // if Rides.Api reads RideServiceDb.OutboxMessages -> publishes to topic  ride-events
+    // if Trips.Worker reads TripServiceDb.OutboxMessages -> publishes to topic  trip-events
     public sealed class OutboxRelay : BackgroundService
     {
         private readonly IDbConnectionFactory _connectionFactory;

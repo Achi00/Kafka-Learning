@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
@@ -13,7 +14,7 @@ namespace LocationService
     public sealed class DriverLocationConsumer(
         IOptions<KafkaOptions> options,
         IServiceScopeFactory scopeFactory,
-        IOptions<DriverLocationConsumerOptions> driverOptions,
+        IOptions<KafkaConsumerOptions> driverOptions,
         DeadLetterPublisher deadLetters,
         ILogger<DriverLocationConsumer> logger) : BackgroundService
     {
@@ -100,7 +101,7 @@ namespace LocationService
             {
                 // Permanent failure -> DLQ. If the DLQ write itself throws, we let it bubble:
                 // offset is NOT stored, the host stops, and the message is redelivered after restart.
-                deadLetters.PublishAsync(cr, ex, ct).GetAwaiter().GetResult();
+                deadLetters.PublishAsync(cr, Topics.DriverLocations, ex, ct).GetAwaiter().GetResult();
                 return;
             }
 

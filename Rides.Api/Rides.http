@@ -1,4 +1,6 @@
 @host = https://localhost:7037
+@rideId = d7f54c29-bc72-49f5-936f-f5c99d351b8a
+
 
 ### Valid ride request, status code 201
 POST {{host}}/rides
@@ -28,4 +30,12 @@ Content-Type: application/json
   "riderId": "",
   "pickupLat": 41.7151,
   "pickupLng": 44.8271
+}
+
+### Cancel ride
+POST {{host}}/rides/{{rideId}}/cancel
+Content-Type: application/json
+
+{
+  "riderId": "rider-1"
 }

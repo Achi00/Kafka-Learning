@@ -35,5 +35,18 @@ namespace Rides.Api.Rides.Repositories
                 data, 
                 _unitOfWork.Transaction);
         }
+
+        // set status on requested ride
+        public async Task<bool> TryCancelAsync(Guid rideId, string riderId)
+        {
+            var rows = await _unitOfWork.Connection.ExecuteAsync("""
+                UPDATE dbo.Rides SET Status = 'Cancelled'
+                OUTPUT inserted.RiderId
+                WHERE Id = @RideId AND RiderId = @RiderId AND Status = 'Requested'
+            """, new { RideId = rideId, RiderId = riderId }, _unitOfWork.Transaction);
+
+            // 0 = unknows, someone elses ride or not cancellable
+            return rows == 1;
+        }
     }
 }
