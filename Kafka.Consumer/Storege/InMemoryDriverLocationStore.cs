@@ -7,7 +7,7 @@ namespace LocationService.Storege
         // singleton memory store
         private Dictionary<string, DriverLocation> _latest = new();
 
-        public Task<ApplyResult> TryApply(DriverLocation incoming)
+        public Task<ApplyResult> TryApplyAsync(DriverLocation incoming)
         {
             if (!_latest.TryGetValue(incoming.DriverId, out var current) || incoming.Timestamp > current.Timestamp)
             {

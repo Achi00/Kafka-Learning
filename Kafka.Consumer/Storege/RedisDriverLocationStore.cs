@@ -16,7 +16,7 @@ namespace LocationService.Storege
             _redis = redis;
             _db = _redis.GetDatabase();
         }
-        public async Task<ApplyResult> TryApply(DriverLocation incoming)
+        public async Task<ApplyResult> TryApplyAsync(DriverLocation incoming)
         {
             if (!_latest.TryGetValue(incoming.DriverId, out var current) || incoming.Timestamp > current.Timestamp)
             {

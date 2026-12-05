@@ -16,14 +16,12 @@ namespace LocationService.Handlers
             _logger = logger;
         }
         // async in interface for future async work, not needed for now
-        public Task HandleAsync(DriverLocation location, CancellationToken ct)
+        public async Task HandleAsync(DriverLocation location, CancellationToken ct)
         {
-            var result = _locationStore.TryApply(location);
+            var result = await _locationStore.TryApplyAsync(location);
             
             _logger.LogInformation(
                 "{Result} | {DriverId} | {Timestamp:HH:mm:ss.fff} | {EventId}", result, location.DriverId, location.Timestamp, location.EventId);
-            
-            return Task.CompletedTask;
         }
     }
 }
