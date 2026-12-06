@@ -2,6 +2,7 @@
 using LocationService.Handlers;
 using LocationService.Services;
 using LocationService.Storege;
+using LocationService.Workers;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
@@ -22,6 +23,7 @@ builder.Services.AddSingleton<IDriverLocationStore, RedisDriverLocationStore>();
 builder.Services.AddScoped<IDriverLocationHandler, DriverLocationHandler>();
 builder.Services.AddSingleton<DeadLetterPublisher>();
 builder.Services.AddHostedService<DriverLocationConsumer>();
+builder.Services.AddHostedService<OfflineDriverSweeper>();
 
 builder.Services.AddSingleton<IConnectionMultiplexer>(
     ConnectionMultiplexer.Connect(
