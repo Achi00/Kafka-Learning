@@ -9,23 +9,13 @@ namespace Dispatch.Worker.Messaging
         IOptions<KafkaConsumerOptions> consumerOptions,
         IServiceScopeFactory scopeFactory,
         DeadLetterPublisher deadLetters,
-        ILogger<TripEventsConsumer> logger) : BackgroundService
+        ILogger<TripEventsConsumer> logger) : KafkaConsumerService(kafkaOptions, consumerOptions, deadLetters, logger)
     {
-        protected override Task ExecuteAsync(CancellationToken stoppingToken)
-        {
-            // dedicated thread
-            return Task.Factory.StartNew(() => ConsumeLoop(stoppingToken), stoppingToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-        }
-        private void ConsumeLoop(CancellationToken ct)
-        {
-            var config = new ProducerConfig
-            {
-                BootstrapServers = KafkaDefaults.BootstrapServers,
-                Acks = Acks.All,
-                EnableIdempotence = true
-            };
+        protected override string SourceTopic => Topics.TripEvents;
 
-            using var producer = new ProducerBuilder<string, string>(config).Build();
+        protected override Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct)
+        {
+            throw new NotImplementedException();
         }
     }
 }
