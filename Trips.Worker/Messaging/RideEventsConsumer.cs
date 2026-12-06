@@ -33,11 +33,11 @@ namespace Trips.Worker.Messaging
             switch (messageType)
             {
                 case nameof(RideRequested):
-                    var created = await DeserializeOrDeadLetterAsync<RideRequested>(cr, e => e.Validate(), ct);
-                    if (created is null) return;
+                    var requested = await DeserializeOrDeadLetterAsync<RideRequested>(cr, e => e.Validate(), ct);
+                    if (requested is null) return;
 
                     await using (var scope = scopeFactory.CreateAsyncScope())
-                        await scope.ServiceProvider.GetRequiredService<RideRequestedHandler>().HandleAsync(messageId, created, ct);
+                        await scope.ServiceProvider.GetRequiredService<RideRequestedHandler>().HandleAsync(messageId, requested, ct);
                     break;
 
                 case nameof(RideCancelled):

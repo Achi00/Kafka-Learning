@@ -1,7 +1,9 @@
 ﻿using Confluent.Kafka;
+using LocationService.Handlers;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
+using RideHailing.BuildingBlocks.Validations;
 
 namespace LocationService
 {
@@ -9,15 +11,27 @@ namespace LocationService
         IOptions<KafkaOptions> kafkaOptions,
         IOptions<KafkaConsumerOptions> consumerOptions,
         IServiceScopeFactory scopeFactory,
-        IOptions<KafkaConsumerOptions> driverOptions,
         DeadLetterPublisher deadLetters,
         ILogger<DriverLocationConsumer> logger) : KafkaConsumerService(kafkaOptions, consumerOptions, deadLetters, logger)
     {
         protected override string SourceTopic => Topics.DriverLocations;
 
-        protected override Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct)
+        // for dlq replays
+        protected override IEnumerable<string> SubscribedTopics => [SourceTopic, Topics.Retry(groupId: GroupId, topic: SourceTopic)];
+
+
+        protected override async Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct)
         {
-            throw new NotImplementedException();
+            // no header check, driver-locations message dont carry message-id/message-type header values
+            var location = await DeserializeOrDeadLetterAsync<DriverLocation>(cr, l => l.Validate(), ct);
+
+            if (location is null)
+            {
+                return;
+            }
+
+            await using var scope = scopeFactory.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IDriverLocationHandler>().HandleAsync(location, ct);
         }
     }
 }

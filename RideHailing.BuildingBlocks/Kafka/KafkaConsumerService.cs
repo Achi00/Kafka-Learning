@@ -26,6 +26,9 @@ namespace RideHailing.BuildingBlocks.Kafka
         /// <summary>The main topic. Used for the DLQ name.</summary>
         protected abstract string SourceTopic { get; }
 
+        /// <summary>The main topic. Used for the retry topic name.</summary>
+        protected string GroupId => consumerOptions.Value.GroupId;
+
         /// <summary>Everything to subscribe to. Override to add e.g. retry topic.</summary>
         protected virtual IEnumerable<string> SubscribedTopics => [SourceTopic];
 
