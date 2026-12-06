@@ -1,7 +1,11 @@
 ﻿using Confluent.Kafka;
+using Dispatch.Worker.Trips.Handlers;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Trips;
+using System.ComponentModel.DataAnnotations;
+using RideHailing.BuildingBlocks.Validations;
 
 namespace Dispatch.Worker.Messaging
 {
@@ -13,9 +17,31 @@ namespace Dispatch.Worker.Messaging
     {
         protected override string SourceTopic => Topics.TripEvents;
 
-        protected override Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct)
+        // threading and loops are handled in KafkaConsumerService, here we only deal with handlers
+        protected override async Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct)
         {
-            throw new NotImplementedException();
+            if (!TryReadMessageHeaders(cr, out var messageId, out var messageType))
+            {
+                await DeadLetters.PublishAsync(cr, SourceTopic,
+                    new ValidationException("Missing or invalid message-id / message-type header"), ct);
+                return;
+            }
+
+            switch (messageType)
+            {
+                case nameof(TripCreated):
+                    var created = await DeserializeOrDeadLetterAsync<TripCreated>(cr, e => e.Validate(), ct);
+                    if (created is null) return;
+
+                    await using (var scope = scopeFactory.CreateAsyncScope())
+                        await scope.ServiceProvider.GetRequiredService<TripCreatedHandler>().HandleAsync(created, ct);
+                    break;
+
+                default:
+                    Logger.LogDebug("Ignoring {MessageType} at p{Partition} o{Offset}",
+                        messageType, cr.Partition.Value, cr.Offset.Value);
+                    break;
+            }
         }
     }
 }
