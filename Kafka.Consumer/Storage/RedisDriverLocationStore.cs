@@ -1,5 +1,7 @@
-﻿using RideHailing.Contracts.Setup;
+﻿using RideHailing.Contracts.Redis;
+using RideHailing.Contracts.Setup;
 using StackExchange.Redis;
+using System.Text;
 
 namespace LocationService.Storege
 {
@@ -7,13 +9,11 @@ namespace LocationService.Storege
     {
         private readonly IConnectionMultiplexer _redis;
         private readonly IDatabase _db;
-        private const string AvailableKey = "drivers:available";
-        private const string LastSeenKey = "drivers:lastseen";
         // idempotency check
         private readonly Dictionary<string, DriverLocation> _latest = new();
         // check stale drivers, who has not returned signal for N amount of time
         private static readonly TimeSpan LastSeenWriteInterval = TimeSpan.FromSeconds(5);
-        private readonly Dictionary<string, DateTime> _lastSeenWritten = new();
+        private readonly Dictionary<string, DateTimeOffset> _lastSeenWritten = new();
 
         public RedisDriverLocationStore(IConnectionMultiplexer redis)
         {
@@ -22,14 +22,14 @@ namespace LocationService.Storege
         }
         public async Task<ApplyResult> TryApplyAsync(DriverLocation incoming)
         {
-            await TouchLastSeenAsync(incoming.DriverId);
+            await TouchLastSeenAsync(incoming);
 
             if (!_latest.TryGetValue(incoming.DriverId, out var current) || incoming.Timestamp > current.Timestamp)
             {
                 _latest[incoming.DriverId] = incoming;
 
                 // using redis geo, updates existing location of driver if exists
-                await _db.GeoAddAsync(AvailableKey, new GeoEntry(incoming.Lng, incoming.Lat, incoming.DriverId));
+                await _db.GeoAddAsync(DriverIndexKeys.Available, new GeoEntry(incoming.Lng, incoming.Lat, incoming.DriverId));
                 return ApplyResult.Applied;
             }
 
@@ -41,18 +41,25 @@ namespace LocationService.Storege
             return ApplyResult.Stale;
         }
 
-        private async Task TouchLastSeenAsync(string driverId)
+        private async Task TouchLastSeenAsync(DriverLocation incoming)
         {
-            var now = DateTime.UtcNow;
-            if (_lastSeenWritten.TryGetValue(driverId, out var last) && now - last < LastSeenWriteInterval)
+            // use messages own timestamp to rule out old messages from outbox and aviod wrong delay
+            var seenAt = incoming.Timestamp;
+            if (_lastSeenWritten.TryGetValue(incoming.DriverId, out var last) && seenAt - last < LastSeenWriteInterval)
             {
                 // written recently enough
                 return;
             }
 
             // stores in drivers:lastseen as sorted
-            await _db.SortedSetAddAsync(LastSeenKey, driverId, new DateTimeOffset(now).ToUnixTimeSeconds());
-            _lastSeenWritten[driverId] = now;
+            await _db.SortedSetAddAsync(
+                DriverIndexKeys.LastSeen, 
+                incoming.DriverId, 
+                seenAt.ToUnixTimeSeconds(),
+                // only move the score forward
+                SortedSetWhen.GreaterThan);
+            // update lastseen
+            _lastSeenWritten[incoming.DriverId] = seenAt;
         }
     }
 }
