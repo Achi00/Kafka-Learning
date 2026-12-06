@@ -22,7 +22,7 @@ namespace Trips.Worker.Messaging
         // threading and loops are handled in KafkaConsumerService, here we only deal with handlers
         protected override async Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct)
         {
-            // no identity or type  permanent failure
+            // no identity or type permanent failure
             if (!TryReadMessageHeaders(cr, out var messageId, out var messageType))
             {
                 await DeadLetters.PublishAsync(cr, SourceTopic,
@@ -38,6 +38,14 @@ namespace Trips.Worker.Messaging
 
                     await using (var scope = scopeFactory.CreateAsyncScope())
                         await scope.ServiceProvider.GetRequiredService<RideRequestedHandler>().HandleAsync(messageId, created, ct);
+                    break;
+
+                case nameof(RideCancelled):
+                    var cancelled = await DeserializeOrDeadLetterAsync<RideCancelled>(cr, e => e.Validate(), ct);
+                    if (cancelled is null) return;
+
+                    await using (var scope = scopeFactory.CreateAsyncScope())
+                        await scope.ServiceProvider.GetRequiredService<RideCancelledHandler>().HandleAsync(messageId, cancelled, ct);
                     break;
 
                 default:
