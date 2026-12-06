@@ -15,56 +15,30 @@ namespace DriverSimulator.BgServices
 
         private readonly Random _random = new();
 
+        private const int DriverCount = 50;
+        // 50 drivers
+        private readonly string[] _driverIds = Enumerable.Range(1, DriverCount).Select(n => $"driver-{n}").ToArray();
+
         public DriverSimulatorWorker(IProducer<string, string> producer, ILogger<DriverSimulatorWorker> logger)
         {
             _producer = producer;
             _logger = logger;
         }
 
+        // 50 messages per second, one per driver
         protected override async Task ExecuteAsync(CancellationToken ct)
         {
-            // randomize same way ase before in producer
-            int i = 1;
-            while (!ct.IsCancellationRequested)
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+            while (await timer.WaitForNextTickAsync(ct))
             {
-                // randomize data, 50 drivers
-                var driverId = $"driver-{_random.Next(1, 51)}";
-
-                /* 
-                 * creates random location and stored in dict above, 
-                 * then updated by N meters every second for consistant locatuion updates, 
-                 * not randomized spawns every time
-                 */
-                (double lat, double lng) = NextPosition(driverId);
-
-                var location = new DriverLocation(
-                    Guid.NewGuid(), driverId,
-                    lat, 
-                    lng,
-                    DateTimeOffset.UtcNow
-                );
-
-                await SendAsync(location, ct);
-
-                // every 10th is duplicate
-                if (i % 10 == 0)
+                foreach (var driverId in _driverIds)
                 {
-                    await SendAsync(location, ct);   // duplicate: same event twice
+                    var (lat, lng) = NextPosition(driverId);
+                    await SendAsync(new DriverLocation(Guid.NewGuid(), driverId, lat, lng, DateTimeOffset.UtcNow), ct);
                 }
 
-                // every 15th is stele, -10 seconds behind
-                if (i % 15 == 0)
-                {
-                    await SendAsync(location with
-                    {
-                        EventId = Guid.NewGuid(),
-                        Timestamp = DateTimeOffset.UtcNow.AddSeconds(-10)
-                    }, ct);
-                }
-
-                i++;
-                await Task.Delay(500, ct);
-
+                _logger.LogInformation("Sent {Count} driver locations", _driverIds.Length);
             }
         }
 
