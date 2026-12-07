@@ -1,0 +1,47 @@
+﻿using Dapper;
+using Dispatch.Worker.RideMatches.Enums;
+using Dispatch.Worker.RideMatches.Model;
+using RideHailing.BuildingBlocks.Data.Interfaces;
+
+namespace Dispatch.Worker.RideMatches.Repositories
+{
+    public sealed class RideMatchRepository
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public RideMatchRepository(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+        public Task AddAsync(RideMatch match) =>
+            _unitOfWork.Connection.ExecuteAsync("""
+            INSERT INTO dbo.RideMatches (RideId, RiderId, PickupLat, PickupLng, Status, Deadline, TripVersion)
+            VALUES (@RideId, @RiderId, @PickupLat, @PickupLng, @Status, @Deadline, @TripVersion)
+            """,
+                new
+                {
+                    match.RideId,
+                    match.RiderId,
+                    match.PickupLat,
+                    match.PickupLng,
+                    Status = match.Status.ToString(),
+                    match.Deadline,
+                    match.TripVersion
+                },
+                _unitOfWork.Transaction);
+
+        public async Task<bool> TryCancelAsync(Guid rideId, int version)
+        {
+            const string sql = $"""
+            UPDATE dbo.RideMatches
+            SET Status = '{nameof(RideMatchStatus.Cancelled)}', TripVersion = @Version, UpdatedAt = SYSUTCDATETIME()
+            WHERE RideId = @RideId
+              AND Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
+              AND TripVersion < @Version
+            """;
+
+            var rows = await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId, Version = version }, _unitOfWork.Transaction);
+            return rows == 1;
+        }
+    }
+}

@@ -1,4 +1,7 @@
-﻿using RideHailing.Contracts.Locations;
+﻿using Confluent.Kafka;
+using RideHailing.BuildingBlocks.Data.Interfaces;
+using RideHailing.BuildingBlocks.Inbox;
+using RideHailing.Contracts.Locations;
 using RideHailing.Contracts.Trips;
 
 namespace Dispatch.Worker.Trips.Handlers
@@ -7,16 +10,38 @@ namespace Dispatch.Worker.Trips.Handlers
     public sealed class TripCreatedHandler
     {
         private readonly DriverLocator.DriverLocatorClient _locator;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly InboxRepository _inboxRepository;
         private readonly ILogger<TripCreatedHandler> _logger;
 
-        public TripCreatedHandler(DriverLocator.DriverLocatorClient locator, ILogger<TripCreatedHandler> logger)
+        public TripCreatedHandler(
+            DriverLocator.DriverLocatorClient locator,
+            IUnitOfWork unitOfWork,
+            InboxRepository inboxRepository,
+            ILogger<TripCreatedHandler> logger)
         {
             _locator = locator;
+            _unitOfWork = unitOfWork;
+            _inboxRepository = inboxRepository;
             _logger = logger;
         }
 
-        public async Task HandleAsync(TripCreated evt, CancellationToken ct)
+        private const string Consumer = "dispatch-service.trip-created";
+
+        public async Task HandleAsync(Guid messageId, TripCreated evt, CancellationToken ct)
         {
+            await _unitOfWork.BeginAsync(ct);
+
+            if (!await _inboxRepository.TryAddAsync(new InboxMessage(messageId, Consumer)))
+            {
+                // duplicate
+                _logger.LogInformation("Duplicate {MessageId} for trip {TripId}, skipping", messageId, evt.RideId);
+                return;
+            }
+
+            // add ride matches
+            //var version = 
+
             var response = await _locator.FindNearbyDriversAsync(new NearbyDriversRequest
             {
                 Lat = evt.PickupLat,
