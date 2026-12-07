@@ -15,6 +15,8 @@ namespace LocationService
         ILogger<DriverLocationConsumer> logger) : KafkaConsumerService(kafkaOptions, consumerOptions, deadLetters, logger)
     {
         protected override string SourceTopic => Topics.DriverLocations;
+        // starts from newest messages, we dont cate about old location messages!!
+        protected override AutoOffsetReset OffsetReset => AutoOffsetReset.Latest;
 
         // for dlq replays
         protected override IEnumerable<string> SubscribedTopics => [SourceTopic, Topics.Retry(groupId: GroupId, topic: SourceTopic)];

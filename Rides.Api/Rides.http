@@ -8,8 +8,8 @@ Content-Type: application/json
 
 {
   "riderId": "rider-1",
-  "pickupLat": 41.7151,
-  "pickupLng": 44.8271
+  "pickupLat": 41.6933,
+  "pickupLng": 44.8015
 }
 
 ### Pickup outside Tbilisi, status code 400

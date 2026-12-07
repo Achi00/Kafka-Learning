@@ -34,6 +34,8 @@ namespace RideHailing.BuildingBlocks.Kafka
 
         /// <summary>Handle one message. Throw for transient failures; dead-letter permanent ones.</summary>
         protected abstract Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct);
+        /// <summary>Tells consumer where to start if no initial offset or previouse committed offser does not exists</summary>
+        protected virtual AutoOffsetReset OffsetReset => AutoOffsetReset.Earliest;
 
         protected DeadLetterPublisher DeadLetters => deadLetters;
         protected ILogger Logger => logger;
