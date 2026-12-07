@@ -34,7 +34,7 @@ namespace Dispatch.Worker.Messaging
                     if (created is null) return;
 
                     await using (var scope = scopeFactory.CreateAsyncScope())
-                        await scope.ServiceProvider.GetRequiredService<TripCreatedHandler>().HandleAsync(created, ct);
+                        await scope.ServiceProvider.GetRequiredService<TripCreatedHandler>().HandleAsync(messageId, created, ct);
                     break;
 
                 default:

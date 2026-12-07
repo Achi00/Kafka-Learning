@@ -1,4 +1,4 @@
-﻿using Dispatch.Worker.RideMatch.Enums;
+﻿using Dispatch.Worker.RideMatches.Enums;
 
 namespace Dispatch.Worker.RideMatches.Model
 {
