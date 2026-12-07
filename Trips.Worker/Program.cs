@@ -5,13 +5,11 @@ using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.BuildingBlocks.Outbox.Options;
 using RideHailing.Contracts.Setup;
-using Trips.Worker;
 using Trips.Worker.Messaging;
 using Trips.Worker.Trips;
 using Trips.Worker.Trips.Handlers;
 
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddHostedService<Worker>();
 
 var connectionString = builder.Configuration.GetConnectionString("TripServiceDb")
     ?? throw new InvalidOperationException("Connection string 'TripServiceDb' is missing.");
