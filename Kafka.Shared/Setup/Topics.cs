@@ -12,6 +12,11 @@
         public const string TripEvents = "trip-events";
         public const int TripEventsPartitions = 3;
 
+        // dispatch
+        public const string DispatchEvents = "dispatch-events";
+        public const int DispatchEventsPartitions = 3;
+
+
         // for group based dlq and retry, avoids shared topics for corrupt or missleading results
         public static string DeadLetter(string groupId, string topic) => $"{groupId}.{topic}.dlq";
         public static string Retry(string groupId, string topic) => $"{groupId}.{topic}.retry";

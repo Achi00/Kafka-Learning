@@ -15,9 +15,9 @@ namespace Dispatch.Worker.RideMatches.Repositories
         }
         public Task AddAsync(RideMatch match) =>
             _unitOfWork.Connection.ExecuteAsync("""
-            INSERT INTO dbo.RideMatches (RideId, RiderId, PickupLat, PickupLng, Status, Deadline, TripVersion)
-            VALUES (@RideId, @RiderId, @PickupLat, @PickupLng, @Status, @Deadline, @TripVersion)
-            """,
+                INSERT INTO dbo.RideMatches (RideId, RiderId, PickupLat, PickupLng, Status, Deadline, TripVersion)
+                VALUES (@RideId, @RiderId, @PickupLat, @PickupLng, @Status, @Deadline, @TripVersion)
+                """,
                 new
                 {
                     match.RideId,
@@ -33,15 +33,28 @@ namespace Dispatch.Worker.RideMatches.Repositories
         public async Task<bool> TryCancelAsync(Guid rideId, int version)
         {
             const string sql = $"""
-            UPDATE dbo.RideMatches
-            SET Status = '{nameof(RideMatchStatus.Cancelled)}', TripVersion = @Version, UpdatedAt = SYSUTCDATETIME()
-            WHERE RideId = @RideId
-              AND Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
-              AND TripVersion < @Version
-            """;
+                UPDATE dbo.RideMatches
+                SET Status = '{nameof(RideMatchStatus.Cancelled)}', TripVersion = @Version, UpdatedAt = SYSUTCDATETIME()
+                WHERE RideId = @RideId
+                  AND Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
+                  AND TripVersion < @Version
+                """;
 
             var rows = await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId, Version = version }, _unitOfWork.Transaction);
             return rows == 1;
+        }
+
+        public async Task<bool> TryFailExpiredAsync(Guid rideId)
+        {
+            const string sql = $"""
+                UPDATE dbo.RideMatches
+                SET Status = '{nameof(RideMatchStatus.Failed)}', UpdatedAt = SYSUTCDATETIME()
+                WHERE RideId = @RideId
+                  AND Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
+                  AND Deadline <= SYSUTCDATETIME()
+                """;
+
+            return await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId }, _unitOfWork.Transaction) == 1;
         }
     }
 }

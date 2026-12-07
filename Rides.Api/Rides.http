@@ -1,5 +1,5 @@
 @host = https://localhost:7037
-@rideId = 6312a30f-7538-4984-9ebb-71812cf488c2
+@rideId = 07628998-38ec-42d3-9bf9-6b15a53edc08
 
 
 ### Valid ride request, status code 201
