@@ -28,6 +28,16 @@ namespace RideHailing.BuildingBlocks.Validations
             if (e.PickupLng is < -180 or > 180)
                 throw new ValidationException($"PickupLng out of range: {e.PickupLng}");
         }
+        public static void Validate(this TripCancelled e)
+        {
+            ArgumentNullException.ThrowIfNull(e);
+            if (e.EventId == Guid.Empty)
+                throw new ValidationException("EventId is empty");
+            if (e.RideId == Guid.Empty)
+                throw new ValidationException("RideId is empty");
+            if (e.Version < 0)
+                throw new ValidationException("Version can not be negative value");
+        }
         public static void Validate(this DriverLocation e)
         {
             ArgumentNullException.ThrowIfNull(e);

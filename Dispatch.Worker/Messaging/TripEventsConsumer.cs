@@ -37,6 +37,13 @@ namespace Dispatch.Worker.Messaging
                         await scope.ServiceProvider.GetRequiredService<TripCreatedHandler>().HandleAsync(messageId, created, ct);
                     break;
 
+                case nameof(TripCancelled):
+                    var cancelled = await DeserializeOrDeadLetterAsync<TripCancelled>(cr, e => e.Validate(), ct);
+                    if (cancelled is null) return;
+
+                    await using (var scope = scopeFactory.CreateAsyncScope())
+                        await scope.ServiceProvider.GetRequiredService<TripCancelledHandler>().HandleAsync(messageId, cancelled, ct);
+                    break;
                 default:
                     Logger.LogDebug("Ignoring {MessageType} at p{Partition} o{Offset}",
                         messageType, cr.Partition.Value, cr.Offset.Value);
