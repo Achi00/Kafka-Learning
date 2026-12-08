@@ -39,6 +39,8 @@ namespace Dispatch.Worker.Services
                 Type = nameof(MatchFailed),
                 Payload = JsonSerializer.Serialize(evt)
             });
+
+            await _unitOfWork.CommitAsync(ct);
         }
     }
 }
