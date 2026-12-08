@@ -1,8 +1,12 @@
-﻿using Dispatch.Worker.RideMatches.Repositories;
+﻿using Dapper;
+using Dispatch.Worker.RideMatches.Enums;
+using Dispatch.Worker.RideMatches.Repositories;
+using Dispatch.Worker.Services;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 
 namespace Dispatch.Worker.Workers
 {
+    // worker searches for outdated RideMatches and makes as expired
     public sealed class MatchTimeoutWorker : BackgroundService
     {
         private readonly IDbConnectionFactory _connectionFactory;
@@ -28,6 +32,20 @@ namespace Dispatch.Worker.Workers
 
             while (await timer.WaitForNextTickAsync(stoppingToken))
             {
+                IReadOnlyList<Guid> expired;
+                await using (var conn = _connectionFactory.CreateConnection())
+                {
+                    expired = (await conn.QueryAsync<Guid>($"""
+                    SELECT TOP (100) RideId FROM dbo.RideMatches
+                    WHERE Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
+                      AND Deadline <= SYSUTCDATETIME()
+                    """)).ToList();
+                }
+                foreach (var rideId in expired)
+                {
+                    await using var scope = _scopeFactory.CreateAsyncScope();
+                    await scope.ServiceProvider.GetRequiredService<MatchFailer>().FailAsync(rideId, "Deadline passed", stoppingToken);
+                }
             }
         }
     }
