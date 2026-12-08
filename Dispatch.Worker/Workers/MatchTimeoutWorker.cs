@@ -1,6 +1,5 @@
 ﻿using Dapper;
 using Dispatch.Worker.RideMatches.Enums;
-using Dispatch.Worker.RideMatches.Repositories;
 using Dispatch.Worker.Services;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 
@@ -10,18 +9,15 @@ namespace Dispatch.Worker.Workers
     public sealed class MatchTimeoutWorker : BackgroundService
     {
         private readonly IDbConnectionFactory _connectionFactory;
-        private readonly RideMatchRepository _matchRepository;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger<MatchTimeoutWorker> _logger;
 
         public MatchTimeoutWorker(
             IDbConnectionFactory connectionFactory,
-            RideMatchRepository matchRepository,
             IServiceScopeFactory scopeFactory, 
             ILogger<MatchTimeoutWorker> logger)
         {
             _connectionFactory = connectionFactory;
-            _matchRepository = matchRepository;
             _scopeFactory = scopeFactory;
             _logger = logger;
         }
@@ -32,19 +28,27 @@ namespace Dispatch.Worker.Workers
 
             while (await timer.WaitForNextTickAsync(stoppingToken))
             {
-                IReadOnlyList<Guid> expired;
-                await using (var conn = _connectionFactory.CreateConnection())
+                _logger.LogInformation("Running Match timeout worker");
+                try
                 {
-                    expired = (await conn.QueryAsync<Guid>($"""
+                    IReadOnlyList<Guid> expired;
+                    await using (var conn = _connectionFactory.CreateConnection())
+                    {
+                        expired = (await conn.QueryAsync<Guid>($"""
                     SELECT TOP (100) RideId FROM dbo.RideMatches
                     WHERE Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
                       AND Deadline <= SYSUTCDATETIME()
                     """)).ToList();
+                    }
+                    foreach (var rideId in expired)
+                    {
+                        await using var scope = _scopeFactory.CreateAsyncScope();
+                        await scope.ServiceProvider.GetRequiredService<MatchFailer>().FailAsync(rideId, "Deadline passed", stoppingToken);
+                    }
                 }
-                foreach (var rideId in expired)
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    await using var scope = _scopeFactory.CreateAsyncScope();
-                    await scope.ServiceProvider.GetRequiredService<MatchFailer>().FailAsync(rideId, "Deadline passed", stoppingToken);
+                    _logger.LogError(ex, "Match timeout sweep failed, will retry");
                 }
             }
         }
