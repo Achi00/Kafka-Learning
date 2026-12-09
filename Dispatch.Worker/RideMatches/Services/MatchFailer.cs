@@ -5,7 +5,7 @@ using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Setup;
 using System.Text.Json;
 
-namespace Dispatch.Worker.Services
+namespace Dispatch.Worker.RideMatches.Services
 {
     public sealed class MatchFailer
     {

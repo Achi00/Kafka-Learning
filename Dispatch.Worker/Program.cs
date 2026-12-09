@@ -1,6 +1,6 @@
 using Dispatch.Worker.Messaging;
 using Dispatch.Worker.RideMatches.Repositories;
-using Dispatch.Worker.Services;
+using Dispatch.Worker.RideMatches.Services;
 using Dispatch.Worker.Trips.Handlers;
 using Dispatch.Worker.Workers;
 using RideHailing.BuildingBlocks.Data;

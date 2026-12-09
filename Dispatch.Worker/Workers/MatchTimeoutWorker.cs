@@ -1,6 +1,6 @@
 ﻿using Dapper;
 using Dispatch.Worker.RideMatches.Enums;
-using Dispatch.Worker.Services;
+using Dispatch.Worker.RideMatches.Services;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 
 namespace Dispatch.Worker.Workers
