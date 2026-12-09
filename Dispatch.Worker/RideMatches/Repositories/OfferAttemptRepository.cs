@@ -23,7 +23,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
                 _unitOfWork.Transaction);
         }
 
-        public Task GetTriedDriverIdsAsync(Guid rideId)
+        public Task<IEnumerable<Guid>> GetTriedDriverIdsAsync(Guid rideId)
         {
             return _unitOfWork.Connection.QueryAsync<Guid>("""
                 SELECT * from dbo.OfferAttempts
