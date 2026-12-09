@@ -18,6 +18,9 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly OutboxRepository _outboxRepository;
         private readonly MatchFailer _matchFailer;
 
+        // hard set timeout of offer do driver
+        private readonly TimeSpan OfferTimeout = TimeSpan.FromSeconds(15);
+
         public OfferMaker(
             IUnitOfWork unitOfWork,
             RideMatchRepository rideMatchRepository,
@@ -62,8 +65,29 @@ namespace Dispatch.Worker.RideMatches.Services
             // already sorted nearest-first; drop drivers this ride was offered to before
             var candidates = response.Drivers.Where(d => !triedDriverIds.Contains(d.DriverId));
 
+            string? reservedDriverId = null;
+
+            foreach (var candidate in candidates)
+            {
+                // create reservation in redis only if it not exists, like this we avoid sending multiple offers to single driver, avoiding race condition
+                // NX PX redis command
+                var resered = await _db.StringSetAsync(
+                    key: $"driver:{candidate.DriverId}:offer",
+                    value: rideId.ToString(),
+                    expiry: OfferTimeout,
+                    when: When.NotExists
+                );
+
+                if (resered)
+                {
+                    reservedDriverId = candidate.DriverId;
+                    // stop if we send offer to one driver, by respose it is returned as closest one first
+                    break;
+                }
+            }
+
             // try redis reserve on each candidate (SET NX PX) stop at first success
-            var key = $"driver:{response.}"
+            //var key = $"driver:{response.}"
             //await _db.SetAddAsync(key, )
             // if no reserve -> MatchFailer("No drivers available") return
 
