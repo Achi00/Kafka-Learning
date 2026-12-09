@@ -31,9 +31,11 @@ namespace Dispatch.Worker.RideMatches.Services
             _matchFailer = matchFailer;
         }
 
-        public async Task MakeNextOfferAsync(Guid rideId)
+        public async Task MakeNextOfferAsync(Guid rideId, CancellationToken ct)
         {
+            await _unitOfWork.BeginAsync(ct);
 
+            //await _rideMatchRepository.AddAsync()
         }
     }
 }
