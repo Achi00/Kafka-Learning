@@ -79,14 +79,14 @@ namespace Dispatch.Worker.RideMatches.Services
             {
                 // create reservation in redis only if it not exists, like this we avoid sending multiple offers to single driver, avoiding race condition
                 // NX PX redis command
-                var resered = await _db.StringSetAsync(
+                var reserved = await _db.StringSetAsync(
                     key: $"driver:{candidate.DriverId}:offer",
                     value: rideId.ToString(),
                     expiry: OfferTimeout,
                     when: When.NotExists
                 );
 
-                if (resered)
+                if (reserved)
                 {
                     reservedDriverId = candidate.DriverId;
                     // stop if we send offer to one driver, by respose it is returned as closest one first
@@ -102,32 +102,51 @@ namespace Dispatch.Worker.RideMatches.Services
             }
 
             // from here exactly one driver
-
+            var now = DateTime.UtcNow;
+            var expiresAt = now.Add(OfferTimeout);
             // start transaction after grpc call to avoid row locking
             await _unitOfWork.BeginAsync(ct);
 
-            // INSERT OfferAttempts
-            await _offerAttemptRepository.AddAsync(new OfferAttempt
+            try
             {
-                DriverId = reservedDriverId,
-                RideId = rideId,
-                ExpiresAt = DateTime.UtcNow.Add(OfferTimeout),
-                OfferedAt = DateTime.UtcNow,
-            });
-            var evt = new MatchSucceeded(Guid.NewGuid(), rideId, DateTimeOffset.UtcNow));
-            // insert outbox
-            await _outboxRepository.AddAsync(new OutboxMessage
+                // INSERT OfferAttempts
+                await _offerAttemptRepository.AddAsync(new OfferAttempt
+                {
+                    DriverId = reservedDriverId,
+                    RideId = rideId,
+                    ExpiresAt = expiresAt,
+                    OfferedAt = now,
+                });
+                var evt = new MatchSucceeded(Guid.NewGuid(), rideId, DateTimeOffset.UtcNow));
+                // insert outbox
+                await _outboxRepository.AddAsync(new OutboxMessage
+                {
+                    MessageId = evt.EventId,
+                    Topic = Topics.DispatchEvents,
+                    MessageKey = rideId.ToString(),
+                    Type = nameof(MatchSucceeded),
+                    Payload = JsonSerializer.Serialize(evt)
+                });
+            }
+            catch (Exception)
             {
-                MessageId = evt.EventId,
-                Topic = Topics.DispatchEvents,
-                MessageKey = rideId.ToString(),
-                Type = nameof(MatchFailed),
-                Payload = JsonSerializer.Serialize(evt)
-            });
+                // if anything in this transaction throws release reservation
+                await ReleaseAsync(reservedDriverId, rideId);
+                throw;
+            }
             // commit
             await _unitOfWork.CommitAsync(ct);
-            // if anything in this transaction throws release reservation
+            _logger.LogInformation("Offered ride {RideId} to {DriverId}, expires {ExpiresAt:HH:mm:ss}", rideId, reservedDriverId, expiresAt);
+        }
 
+        // release reservation from redis
+        private async Task ReleaseAsync(string driverId, Guid rideId)
+        {
+            var key = $"driver:{driverId}:offer";
+            var transaction = _db.CreateTransaction();
+            transaction.AddCondition(Condition.StringEqual(key, rideId.ToString()));
+            _ = transaction.KeyDeleteAsync(key);
+            await transaction.ExecuteAsync();
         }
     }
 }
