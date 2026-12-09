@@ -109,6 +109,15 @@ namespace Dispatch.Worker.RideMatches.Services
 
             try
             {
+                // try to mark rideMatch as Offered
+                if (!await _rideMatchRepository.TryMarkOfferedAsync(rideId, reservedDriverId, expiresAt))
+                {
+                    _logger.LogInformation("Match {RideId} changed while offering, releasing {DriverId}", rideId, reservedDriverId);
+                    // failed to mark as offered, releaseing locks
+                    await ReleaseAsync(reservedDriverId, rideId);
+
+                    return;
+                }
                 // INSERT OfferAttempts
                 await _offerAttemptRepository.AddAsync(new OfferAttempt
                 {
@@ -117,7 +126,7 @@ namespace Dispatch.Worker.RideMatches.Services
                     ExpiresAt = expiresAt,
                     OfferedAt = now,
                 });
-                var evt = new MatchSucceeded(Guid.NewGuid(), rideId, DateTimeOffset.UtcNow));
+                var evt = new MatchSucceeded(Guid.NewGuid(), rideId, DateTimeOffset.UtcNow);
                 // insert outbox
                 await _outboxRepository.AddAsync(new OutboxMessage
                 {
