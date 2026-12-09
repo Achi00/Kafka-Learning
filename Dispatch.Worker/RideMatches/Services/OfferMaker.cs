@@ -1,9 +1,13 @@
-﻿using Dispatch.Worker.RideMatches.Model;
+﻿using Dispatch.Worker.RideMatches.Enums;
+using Dispatch.Worker.RideMatches.Model;
 using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Locations;
+using RideHailing.Contracts.Setup;
 using StackExchange.Redis;
+using System.Text.Json;
 
 namespace Dispatch.Worker.RideMatches.Services
 {
@@ -17,6 +21,7 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly IDatabase _db;
         private readonly OutboxRepository _outboxRepository;
         private readonly MatchFailer _matchFailer;
+        private readonly ILogger<OfferMaker> _logger;
 
         // hard set timeout of offer do driver
         private readonly TimeSpan OfferTimeout = TimeSpan.FromSeconds(15);
@@ -28,7 +33,8 @@ namespace Dispatch.Worker.RideMatches.Services
             IConnectionMultiplexer redis,
             OutboxRepository outboxRepository,
             MatchFailer matchFailer,
-            OfferAttemptRepository offerAttemptRepository)
+            OfferAttemptRepository offerAttemptRepository,
+            ILogger<OfferMaker> logger)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;
@@ -38,6 +44,7 @@ namespace Dispatch.Worker.RideMatches.Services
             _matchFailer = matchFailer;
             _offerAttemptRepository = offerAttemptRepository;
             _db = _redis.GetDatabase();
+            _logger = logger;
         }
 
         public async Task MakeNextOfferAsync(Guid rideId,CancellationToken ct)
@@ -45,8 +52,9 @@ namespace Dispatch.Worker.RideMatches.Services
             // check if ride match exists
             var rideMatch = await _rideMatchRepository.GetAsync(rideId);
 
-            if (rideMatch is null)
+            if (rideMatch is null || rideMatch.Status != RideMatchStatus.Searching)
             {
+                _logger.LogInformation("ride was not found or was in invalid state");
                 return;
             }
 
@@ -86,19 +94,38 @@ namespace Dispatch.Worker.RideMatches.Services
                 }
             }
 
-            // try redis reserve on each candidate (SET NX PX) stop at first success
-            //var key = $"driver:{response.}"
-            //await _db.SetAddAsync(key, )
-            // if no reserve -> MatchFailer("No drivers available") return
+            // no free or close driver found
+            if (reservedDriverId is null)
+            {
+                await _matchFailer.FailAsync(rideId, "Nobody Free", ct);
+                return;
+            }
+
+            // from here exactly one driver
 
             // start transaction after grpc call to avoid row locking
             await _unitOfWork.BeginAsync(ct);
 
-            // update match
             // INSERT OfferAttempts
+            await _offerAttemptRepository.AddAsync(new OfferAttempt
+            {
+                DriverId = reservedDriverId,
+                RideId = rideId,
+                ExpiresAt = DateTime.UtcNow.Add(OfferTimeout),
+                OfferedAt = DateTime.UtcNow,
+            });
+            var evt = new MatchSucceeded(Guid.NewGuid(), rideId, DateTimeOffset.UtcNow));
             // insert outbox
-
+            await _outboxRepository.AddAsync(new OutboxMessage
+            {
+                MessageId = evt.EventId,
+                Topic = Topics.DispatchEvents,
+                MessageKey = rideId.ToString(),
+                Type = nameof(MatchFailed),
+                Payload = JsonSerializer.Serialize(evt)
+            });
             // commit
+            await _unitOfWork.CommitAsync(ct);
             // if anything in this transaction throws release reservation
 
         }
