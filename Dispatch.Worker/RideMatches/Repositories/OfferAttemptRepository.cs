@@ -23,12 +23,15 @@ namespace Dispatch.Worker.RideMatches.Repositories
                 _unitOfWork.Transaction);
         }
 
-        public Task<IEnumerable<Guid>> GetTriedDriverIdsAsync(Guid rideId)
+        // will need lookups frequently, will use hashet
+        public async Task<HashSet<string>> GetTriedDriverIdsAsync(Guid rideId)
         {
-            return _unitOfWork.Connection.QueryAsync<Guid>("""
+            var ids = await _unitOfWork.Connection.QueryAsync<string>("""
                 SELECT * from dbo.OfferAttempts
                 WHERE RideId = @RideId
                 """, new { rideId}, _unitOfWork.Transaction);
+
+            return ids.ToHashSet();
         }
     }
 }
