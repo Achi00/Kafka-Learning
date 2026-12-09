@@ -16,7 +16,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
         public Task AddAsync(OfferAttempt offerAttempt)
         {
             return _unitOfWork.Connection.ExecuteAsync("""
-                INSERT INTO dbo.OfferAttempts (RideId, DriverId, OfferedAt, ExpiresAt, Outcome, RespondedAt),
+                INSERT INTO dbo.OfferAttempts (RideId, DriverId, OfferedAt, ExpiresAt, Outcome, RespondedAt)
                 VALUES (@RideId, @DriverId, @OfferedAt, @ExpiresAt, @Outcome, @RespondedAt)
                 """, 
                 new {offerAttempt.RideId, offerAttempt.DriverId, offerAttempt.OfferedAt, offerAttempt.ExpiresAt, offerAttempt.Outcome, offerAttempt.RespondedAt},

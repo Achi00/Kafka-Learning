@@ -7,7 +7,7 @@
         public string DriverId { get; set; }
         public DateTime OfferedAt { get; set; }
         public DateTime ExpiresAt { get; set; }
-        public string Outcome { get; set; }
-        public DateTime RespondedAt { get; set; }
+        public string? Outcome { get; set; }
+        public DateTime? RespondedAt { get; set; }
     }
 }
