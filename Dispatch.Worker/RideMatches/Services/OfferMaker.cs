@@ -126,14 +126,17 @@ namespace Dispatch.Worker.RideMatches.Services
                     ExpiresAt = expiresAt,
                     OfferedAt = now,
                 });
-                var evt = new MatchSucceeded(Guid.NewGuid(), rideId, DateTimeOffset.UtcNow);
+
+                // offering drive event
+                var evt = new DriverOffered(Guid.NewGuid(), rideId, reservedDriverId, rideMatch.PickupLat, rideMatch.PickupLng, expiresAt);
+                
                 // insert outbox
                 await _outboxRepository.AddAsync(new OutboxMessage
                 {
                     MessageId = evt.EventId,
                     Topic = Topics.DispatchEvents,
                     MessageKey = rideId.ToString(),
-                    Type = nameof(MatchSucceeded),
+                    Type = nameof(DriverOffered),
                     Payload = JsonSerializer.Serialize(evt)
                 });
             }
