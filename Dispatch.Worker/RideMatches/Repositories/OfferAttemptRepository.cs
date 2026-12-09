@@ -22,5 +22,13 @@ namespace Dispatch.Worker.RideMatches.Repositories
                 new {offerAttempt.RideId, offerAttempt.DriverId, offerAttempt.OfferedAt, offerAttempt.ExpiresAt, offerAttempt.Outcome, offerAttempt.RespondedAt},
                 _unitOfWork.Transaction);
         }
+
+        public Task GetTriedDriverIdsAsync(Guid rideId)
+        {
+            return _unitOfWork.Connection.QueryAsync<Guid>("""
+                SELECT * from dbo.OfferAttempts
+                WHERE RideId = @RideId
+                """, new { rideId}, _unitOfWork.Transaction);
+        }
     }
 }

@@ -14,6 +14,7 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly OfferAttemptRepository _offerAttemptRepository;
         private readonly DriverLocator.DriverLocatorClient _driverLocatorClient;
         private readonly IConnectionMultiplexer _redis;
+        private readonly IDatabase _db;
         private readonly OutboxRepository _outboxRepository;
         private readonly MatchFailer _matchFailer;
 
@@ -33,6 +34,7 @@ namespace Dispatch.Worker.RideMatches.Services
             _outboxRepository = outboxRepository;
             _matchFailer = matchFailer;
             _offerAttemptRepository = offerAttemptRepository;
+            _db = _redis.GetDatabase();
         }
 
         public async Task MakeNextOfferAsync(Guid rideId,CancellationToken ct)
@@ -49,26 +51,20 @@ namespace Dispatch.Worker.RideMatches.Services
             {
                 Lat = rideMatch.PickupLat,
                 Lng = rideMatch.PickupLng,
+                RadiusKm = 3,
                 Limit = 10
             };
+
+            var triedDriverIds = await _offerAttemptRepository.GetTriedDriverIdsAsync(rideId);
             // call FindNearbyDrivers
-            var response = await _driverLocatorClient.FindNearbyDriversAsync(request);
+            var response = await _driverLocatorClient.FindNearbyDriversAsync(request, deadline: DateTime.UtcNow.AddSeconds(2), cancellationToken: ct);
 
-            //var newCandidates = new List<NearbyDriver>();
-            var candidatesQueue = new PriorityQueue<NearbyDriver, double>();
-
-            foreach (var driver in response.Drivers)
-            {
-                // if was not seen in ride match table, add as new candidate
-                if (driver.DriverId != rideMatch.CurrentDriverId)
-                {
-                    //newCandidates.Add(driver);
-                    candidatesQueue.Enqueue(driver, driver.DistanceKm);
-                }
-            }
+            // already sorted nearest-first; drop drivers this ride was offered to before
+            var candidates = response.Drivers.Where(d => !triedDriverIds.Contains(d.DriverId));
 
             // try redis reserve on each candidate (SET NX PX) stop at first success
-
+            var key = $"driver:{response.}"
+            //await _db.SetAddAsync(key, )
             // if no reserve -> MatchFailer("No drivers available") return
 
             // start transaction after grpc call to avoid row locking
