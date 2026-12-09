@@ -56,5 +56,15 @@ namespace Dispatch.Worker.RideMatches.Repositories
 
             return await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId }, _unitOfWork.Transaction) == 1;
         }
+
+        public Task<RideMatch?> GetAsync(Guid rideId)
+        {
+            return _unitOfWork.Connection.QuerySingleOrDefaultAsync<RideMatch>("""
+                SELECT RideId, RiderId, PickupLat, PickupLng, Status, CurrentDriverId,
+                       OfferExpiresAt, Deadline, TripVersion
+                FROM dbo.RideMatches
+                WHERE RideId = @RideId
+                """, new { RideId = rideId });
+        }
     }
 }
