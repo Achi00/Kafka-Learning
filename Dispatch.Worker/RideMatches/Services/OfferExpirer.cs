@@ -1,4 +1,6 @@
-﻿using Dispatch.Worker.RideMatches.Enums;
+﻿using Confluent.Kafka;
+using Dispatch.Worker.Reservations;
+using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
@@ -11,18 +13,19 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly RideMatchRepository _rideMatchRepository;
         private readonly OfferAttemptRepository _offerAttemptsRepository;
-        private readonly IConnectionMultiplexer _redis;
-        private readonly IDatabase _db;
+        private readonly DriverReservations _driverReservations;
         private readonly OutboxRepository _outboxRepository;
+        private readonly ILogger<OfferExpirer> _logger;
 
-        public OfferExpirer(OutboxRepository outboxRepository, RideMatchRepository rideMatchRepository, IUnitOfWork unitOfWork, OfferAttemptRepository offerAttemptsRepository, IConnectionMultiplexer redis)
+
+        public OfferExpirer(OutboxRepository outboxRepository, RideMatchRepository rideMatchRepository, IUnitOfWork unitOfWork, OfferAttemptRepository offerAttemptsRepository, DriverReservations driverReservations, ILogger<OfferExpirer> logger)
         {
             _outboxRepository = outboxRepository;
             _rideMatchRepository = rideMatchRepository;
             _unitOfWork = unitOfWork;
             _offerAttemptsRepository = offerAttemptsRepository;
-            _redis = redis;
-            _db = _redis.GetDatabase();
+            _driverReservations = driverReservations;
+            _logger = logger;
         }
 
         public async Task<bool> ExpireAsync(Guid rideId, CancellationToken ct)
@@ -40,6 +43,12 @@ namespace Dispatch.Worker.RideMatches.Services
             await _offerAttemptsRepository.SetOutcomeAsync(rideId, driverId, OfferOutcome.TimedOut);
             await _unitOfWork.CommitAsync(ct);
 
+            // release driver reservation in redis
+            await _driverReservations.ReleaseAsync(driverId, rideId);
+
+            _logger.LogInformation("Offer for ride {RideId} to {DriverId} expired", rideId, driverId);
+
+            return true;
         }
     }
 }
