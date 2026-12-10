@@ -101,7 +101,21 @@ namespace Dispatch.Worker.Workers
 
         private async Task RetryStuckSearchingAsync(CancellationToken ct)
         {
-            
+            IReadOnlyList<Guid> stuck;
+            await using (var conn = _connectionFactory.CreateConnection())
+            {
+                stuck = (await conn.QueryAsync<Guid>($"""
+                            SELECT TOP (100) RideId FROM dbo.RideMatches
+                            WHERE Status = '{nameof(RideMatchStatus.Searching)}'
+                              AND Deadline > SYSUTCDATETIME()
+                              AND UpdatedAt < DATEADD(SECOND, -5, SYSUTCDATETIME())
+                            """)).ToList();
+            }
+            // re-send all stuch searching rides to offer channel again
+            foreach (var rideId in stuck)
+            {
+                _offerSignal.Request(rideId);
+            }
         }
     }
 }
