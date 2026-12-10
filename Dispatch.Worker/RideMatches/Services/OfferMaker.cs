@@ -52,9 +52,18 @@ namespace Dispatch.Worker.RideMatches.Services
             // check if ride match exists
             var rideMatch = await _rideMatchRepository.GetAsync(rideId);
 
+            // check state
             if (rideMatch is null || rideMatch.Status != RideMatchStatus.Searching)
             {
                 _logger.LogInformation("ride was not found or was in invalid state");
+                return;
+            }
+
+            // check deadline
+            if (rideMatch.Deadline <= DateTime.UtcNow)
+            {
+                // mask as failed
+                await _matchFailer.FailAsync(rideId, "Deadline passed", ct);
                 return;
             }
 
@@ -134,11 +143,14 @@ namespace Dispatch.Worker.RideMatches.Services
                 await _outboxRepository.AddAsync(new OutboxMessage
                 {
                     MessageId = evt.EventId,
-                    Topic = Topics.DispatchEvents,
-                    MessageKey = rideId.ToString(),
+                    Topic = Topics.DriverOffers,
+                    MessageKey = reservedDriverId,
                     Type = nameof(DriverOffered),
                     Payload = JsonSerializer.Serialize(evt)
                 });
+
+                // commit
+                await _unitOfWork.CommitAsync(ct);
             }
             catch (Exception)
             {
@@ -146,8 +158,6 @@ namespace Dispatch.Worker.RideMatches.Services
                 await ReleaseAsync(reservedDriverId, rideId);
                 throw;
             }
-            // commit
-            await _unitOfWork.CommitAsync(ct);
             _logger.LogInformation("Offered ride {RideId} to {DriverId}, expires {ExpiresAt:HH:mm:ss}", rideId, reservedDriverId, expiresAt);
         }
 

@@ -15,6 +15,9 @@
         // dispatch
         public const string DispatchEvents = "dispatch-events";
         public const int DispatchEventsPartitions = 3;
+        // ride offers
+        public const string DriverOffers = "driver-offers";
+        public const int DriverOffersPartitions = 3;
 
 
         // for group based dlq and retry, avoids shared topics for corrupt or missleading results
