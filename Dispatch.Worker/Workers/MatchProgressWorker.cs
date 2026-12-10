@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Dispatch.Worker.Channels;
 using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Services;
 using RideHailing.BuildingBlocks.Data.Interfaces;
@@ -13,16 +14,19 @@ namespace Dispatch.Worker.Workers
     {
         private readonly IDbConnectionFactory _connectionFactory;
         private readonly IServiceScopeFactory _scopeFactory;
+        private readonly OfferSignal _offerSignal;
         private readonly ILogger<MatchProgressWorker> _logger;
 
         public MatchProgressWorker(
             IDbConnectionFactory connectionFactory,
-            IServiceScopeFactory scopeFactory, 
-            ILogger<MatchProgressWorker> logger)
+            IServiceScopeFactory scopeFactory,
+            ILogger<MatchProgressWorker> logger,
+            OfferSignal offerSignal)
         {
             _connectionFactory = connectionFactory;
             _scopeFactory = scopeFactory;
             _logger = logger;
+            _offerSignal = offerSignal;
         }
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -66,7 +70,33 @@ namespace Dispatch.Worker.Workers
 
         private async Task ExpireOffersAsync(CancellationToken ct)
         {
-            
+            IReadOnlyList<Guid> expired;
+            await using (var conn = _connectionFactory.CreateConnection())
+            {
+                expired = (await conn.QueryAsync<Guid>($"""
+                            SELECT TOP (100) RideId FROM dbo.RideMatches
+                            WHERE Status = '{nameof(RideMatchStatus.Offered)}'
+                              AND OfferExpiresAt <= SYSUTCDATETIME()
+                            """)).ToList();
+            }
+            foreach (var rideId in expired)
+            {
+                try
+                {
+                    await using var scope = _scopeFactory.CreateAsyncScope();
+                    var expirer = scope.ServiceProvider.GetRequiredService<OfferExpirer>();
+
+                    if (await expirer.ExpireAsync(rideId, ct))
+                    {
+                        // write offer to channel
+                        _offerSignal.Request(rideId);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.LogWarning(ex, "Expiring offer failed for ride {RideId}", rideId);
+                }
+            }
         }
 
         private async Task RetryStuckSearchingAsync(CancellationToken ct)
