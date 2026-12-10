@@ -9,10 +9,12 @@ namespace Dispatch.Worker.RideMatches.Repositories
     public sealed class OfferAttemptRepository
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IDbConnectionFactory _connectionFactory;
 
-        public OfferAttemptRepository(IUnitOfWork unitOfWork)
+        public OfferAttemptRepository(IUnitOfWork unitOfWork, IDbConnectionFactory connectionFactory)
         {
             _unitOfWork = unitOfWork;
+            _connectionFactory = connectionFactory;
         }
 
         public Task AddAsync(OfferAttempt offerAttempt)
@@ -26,9 +28,12 @@ namespace Dispatch.Worker.RideMatches.Repositories
         }
 
         // will need lookups frequently, will use hashet
+        // runs on seperate connection and not on unit of work connection
         public async Task<HashSet<string>> GetTriedDriverIdsAsync(Guid rideId)
         {
-            var ids = await _unitOfWork.Connection.QueryAsync<string>("""
+            await using var connection = _connectionFactory.CreateConnection();
+
+            var ids = await connection.QueryAsync<string>("""
                 SELECT * from dbo.OfferAttempts
                 WHERE RideId = @RideId
                 """, new { rideId}, _unitOfWork.Transaction);
