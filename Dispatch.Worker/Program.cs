@@ -64,7 +64,7 @@ builder.Services.AddScoped<MatchFailer>();
 // trip events worker TripCreated, TripCancelled
 builder.Services.AddHostedService<TripEventsConsumer>();
 // trip match validation worker, if match is timed out marks it as one
-builder.Services.AddHostedService<MatchTimeoutWorker>();
+builder.Services.AddHostedService<MatchProgressWorker>();
 // reads commited offers from channel, runs OfferMaker on every single onw
 builder.Services.AddHostedService<OfferDispatcherWorker>();
 
