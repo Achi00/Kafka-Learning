@@ -52,10 +52,20 @@ namespace Dispatch.Worker.RideMatches.Services
             // check if ride match exists
             var rideMatch = await _rideMatchRepository.GetAsync(rideId);
 
-            // check state
-            if (rideMatch is null || rideMatch.Status != RideMatchStatus.Searching)
+            // check ride status
+            if (rideMatch is null)
             {
-                _logger.LogInformation("ride was not found or was in invalid state");
+                _logger.LogInformation("Ride {RideId} was not found", rideId);
+                return;
+            }
+
+            if (rideMatch.Status != RideMatchStatus.Searching)
+            {
+                _logger.LogInformation(
+                    "Ride {RideId} has invalid status {Status}. Expected status: {ExpectedStatus}",
+                    rideMatch.RideId,
+                    rideMatch.Status,
+                    RideMatchStatus.Searching);
                 return;
             }
 
@@ -91,7 +101,8 @@ namespace Dispatch.Worker.RideMatches.Services
                 var reserved = await _db.StringSetAsync(
                     key: $"driver:{candidate.DriverId}:offer",
                     value: rideId.ToString(),
-                    expiry: OfferTimeout,
+                    // TTL increased to avoid expiry of offer and ttl at exact same second
+                    expiry: OfferTimeout + TimeSpan.FromSeconds(5),
                     when: When.NotExists
                 );
 
