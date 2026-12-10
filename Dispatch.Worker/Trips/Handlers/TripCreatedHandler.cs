@@ -1,4 +1,5 @@
 ﻿using Confluent.Kafka;
+using Dispatch.Worker.Channels;
 using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Model;
 using Dispatch.Worker.RideMatches.Repositories;
@@ -16,18 +17,21 @@ namespace Dispatch.Worker.Trips.Handlers
         private readonly InboxRepository _inboxRepository;
         private readonly RideMatchRepository _matchRepository;
         private readonly ILogger<TripCreatedHandler> _logger;
+        private readonly OfferSignal _offerSignal;
 
         public TripCreatedHandler(
             DriverLocator.DriverLocatorClient locator,
             IUnitOfWork unitOfWork,
             InboxRepository inboxRepository,
             RideMatchRepository matchRepository,
-            ILogger<TripCreatedHandler> logger)
+            ILogger<TripCreatedHandler> logger,
+            OfferSignal offerSignal)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;
             _matchRepository = matchRepository;
             _logger = logger;
+            _offerSignal = offerSignal;
         }
 
         private const string Consumer = "dispatch-service.trip-created";
@@ -57,6 +61,8 @@ namespace Dispatch.Worker.Trips.Handlers
             });
 
             await _unitOfWork.CommitAsync(ct);
+            // send through channle only after commit
+            _offerSignal.Request(evt.RideId);
 
             _logger.LogInformation("Matching started for ride {RideId}", evt.RideId);
         }

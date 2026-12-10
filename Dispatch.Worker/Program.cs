@@ -1,3 +1,4 @@
+using Dispatch.Worker.Channels;
 using Dispatch.Worker.Messaging;
 using Dispatch.Worker.RideMatches.Repositories;
 using Dispatch.Worker.RideMatches.Services;
@@ -46,6 +47,9 @@ builder.Services.Configure<OutboxRelayOptions>(o =>
 // dlq
 builder.Services.AddSingleton<DeadLetterPublisher>();
 builder.Services.AddHostedService<OutboxRelay>();
+
+// channel
+builder.Services.AddSingleton<OfferSignal>();
 
 builder.Services.AddScoped<TripCreatedHandler>();
 builder.Services.AddScoped<TripCancelledHandler>();
