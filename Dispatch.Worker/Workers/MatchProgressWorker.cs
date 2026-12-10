@@ -111,7 +111,7 @@ namespace Dispatch.Worker.Workers
                               AND UpdatedAt < DATEADD(SECOND, -5, SYSUTCDATETIME())
                             """)).ToList();
             }
-            // re-send all stuch searching rides to offer channel again
+            // re-send all stuck searching rides to offer channel again
             foreach (var rideId in stuck)
             {
                 _offerSignal.Request(rideId);
