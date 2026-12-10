@@ -35,10 +35,10 @@ namespace Dispatch.Worker.Workers
                     await using (var conn = _connectionFactory.CreateConnection())
                     {
                         expired = (await conn.QueryAsync<Guid>($"""
-                    SELECT TOP (100) RideId FROM dbo.RideMatches
-                    WHERE Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
-                      AND Deadline <= SYSUTCDATETIME()
-                    """)).ToList();
+                            SELECT TOP (100) RideId FROM dbo.RideMatches
+                            WHERE Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
+                              AND Deadline <= SYSUTCDATETIME()
+                            """)).ToList();
                     }
                     foreach (var rideId in expired)
                     {
