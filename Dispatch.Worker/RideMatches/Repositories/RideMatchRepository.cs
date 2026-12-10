@@ -45,6 +45,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
         }
         // marks ride match expired if deadline already passed
         // checks Deadline column
+        // global ride match deadline, no new driver offer will be sent after deadline
         public async Task<bool> TryFailExpiredAsync(Guid rideId)
         {
             const string sql = $"""
@@ -60,6 +61,9 @@ namespace Dispatch.Worker.RideMatches.Repositories
 
         // returns the driver whose offer expired, or null if the match already moved on
         // checks OfferExpiresAt column, returns driver offer which just expired
+        // per driver time, if deadline still not passed new driver will be offered
+        // OfferExpiresAt single time per driver, multiple per RideMatches
+        // returns driver
         public async Task<string?> TryExpireOfferAsync(Guid rideId)
         {
             const string sql = $"""

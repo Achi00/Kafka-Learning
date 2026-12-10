@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Model;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 
@@ -32,6 +33,15 @@ namespace Dispatch.Worker.RideMatches.Repositories
                 """, new { rideId}, _unitOfWork.Transaction);
 
             return ids.ToHashSet();
+        }
+
+        public Task SetOutcomeAsync(Guid rideId, string driverId, OfferOutcome outcome)
+        {
+            return _unitOfWork.Connection.ExecuteAsync("""
+                UPDATE dbo.OfferAttempts
+                SET Outcome = @Outcome, RespondedAt = SYSUTCDATETIME()
+                WHERE RideId = @RideId AND DriverId = @DriverId AND Outcome IS NULL
+                """, new { RideId = rideId, DriverId = driverId, Outcome = outcome.ToString() }, _unitOfWork.Transaction);
         }
     }
 }
