@@ -8,10 +8,12 @@ namespace Dispatch.Worker.RideMatches.Repositories
     public sealed class RideMatchRepository
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IDbConnectionFactory _connectionFactory;
 
-        public RideMatchRepository(IUnitOfWork unitOfWork)
+        public RideMatchRepository(IUnitOfWork unitOfWork, IDbConnectionFactory connectionFactory)
         {
             _unitOfWork = unitOfWork;
+            _connectionFactory = connectionFactory;
         }
         public Task AddAsync(RideMatch match) =>
             _unitOfWork.Connection.ExecuteAsync("""
@@ -81,9 +83,14 @@ namespace Dispatch.Worker.RideMatches.Repositories
 
 
         // reads RideMatch with passed ride id, used to validate if this ride match instance was already offered to driver
-        public Task<RideMatch?> GetAsync(Guid rideId)
+        // read outside any transaction: own short-lived connection
+        public async Task<RideMatch?> GetAsync(Guid rideId)
         {
-            return _unitOfWork.Connection.QuerySingleOrDefaultAsync<RideMatch>("""
+            // create seperate connection, dont use unit of work connection to leave grpc call outside
+            // UnitOfWork.Connection throws until a transaction
+            await using var connection = _connectionFactory.CreateConnection();
+
+            return await connection.QuerySingleOrDefaultAsync<RideMatch>("""
                 SELECT RideId, RiderId, PickupLat, PickupLng, Status, CurrentDriverId,
                        OfferExpiresAt, Deadline, TripVersion
                 FROM dbo.RideMatches

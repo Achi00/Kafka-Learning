@@ -62,8 +62,10 @@ builder.Services.AddScoped<InboxRepository>();
 builder.Services.AddScoped<OutboxRepository>();
 
 builder.Services.AddScoped<RideMatchRepository>();
+builder.Services.AddScoped<OfferAttemptRepository>();
 // light class acts as repository, is to publish outbox of expired ride match and to update RideMatch in db
 builder.Services.AddScoped<MatchFailer>();
+builder.Services.AddScoped<OfferMaker>();
 // trip events worker TripCreated, TripCancelled
 builder.Services.AddHostedService<TripEventsConsumer>();
 // trip match validation worker, if match is timed out marks it as one
