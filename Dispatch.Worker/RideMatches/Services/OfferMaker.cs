@@ -1,4 +1,5 @@
-﻿using Dispatch.Worker.RideMatches.Enums;
+﻿using Dispatch.Worker.Reservations;
+using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Model;
 using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
@@ -20,6 +21,7 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly IConnectionMultiplexer _redis;
         private readonly IDatabase _db;
         private readonly OutboxRepository _outboxRepository;
+        private readonly DriverReservations _reservations;
         private readonly MatchFailer _matchFailer;
         private readonly ILogger<OfferMaker> _logger;
 
@@ -34,7 +36,8 @@ namespace Dispatch.Worker.RideMatches.Services
             OutboxRepository outboxRepository,
             MatchFailer matchFailer,
             OfferAttemptRepository offerAttemptRepository,
-            ILogger<OfferMaker> logger)
+            ILogger<OfferMaker> logger,
+            DriverReservations reservations)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;
@@ -45,6 +48,7 @@ namespace Dispatch.Worker.RideMatches.Services
             _offerAttemptRepository = offerAttemptRepository;
             _db = _redis.GetDatabase();
             _logger = logger;
+            _reservations = reservations;
         }
 
         public async Task MakeNextOfferAsync(Guid rideId,CancellationToken ct)
@@ -98,12 +102,10 @@ namespace Dispatch.Worker.RideMatches.Services
             {
                 // create reservation in redis only if it not exists, like this we avoid sending multiple offers to single driver, avoiding race condition
                 // NX PX redis command
-                var reserved = await _db.StringSetAsync(
-                    key: $"driver:{candidate.DriverId}:offer",
-                    value: rideId.ToString(),
-                    // TTL increased to avoid expiry of offer and ttl at exact same second
-                    expiry: OfferTimeout + TimeSpan.FromSeconds(5),
-                    when: When.NotExists
+                var reserved = await _reservations.TryReserveAsync(
+                    candidate.DriverId,
+                    rideId,
+                    OfferTimeout + TimeSpan.FromSeconds(5)
                 );
 
                 if (reserved)
@@ -134,7 +136,7 @@ namespace Dispatch.Worker.RideMatches.Services
                 {
                     _logger.LogInformation("Match {RideId} changed while offering, releasing {DriverId}", rideId, reservedDriverId);
                     // failed to mark as offered, releaseing locks
-                    await ReleaseAsync(reservedDriverId, rideId);
+                    await _reservations.ReleaseAsync(reservedDriverId, rideId);
 
                     return;
                 }
@@ -166,20 +168,12 @@ namespace Dispatch.Worker.RideMatches.Services
             catch (Exception)
             {
                 // if anything in this transaction throws release reservation
-                await ReleaseAsync(reservedDriverId, rideId);
+                await _reservations.ReleaseAsync(reservedDriverId, rideId);
                 throw;
             }
             _logger.LogInformation("Offered ride {RideId} to {DriverId}, expires {ExpiresAt:HH:mm:ss}", rideId, reservedDriverId, expiresAt);
         }
 
         // release reservation from redis
-        private async Task ReleaseAsync(string driverId, Guid rideId)
-        {
-            var key = $"driver:{driverId}:offer";
-            var transaction = _db.CreateTransaction();
-            transaction.AddCondition(Condition.StringEqual(key, rideId.ToString()));
-            _ = transaction.KeyDeleteAsync(key);
-            await transaction.ExecuteAsync();
-        }
     }
 }

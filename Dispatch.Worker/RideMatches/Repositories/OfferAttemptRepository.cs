@@ -5,6 +5,7 @@ using RideHailing.BuildingBlocks.Data.Interfaces;
 
 namespace Dispatch.Worker.RideMatches.Repositories
 {
+    // comunicates with OfferAttempts table, used to track what trip was offered to which driver, avoid to offer same driver again
     public sealed class OfferAttemptRepository
     {
         private readonly IUnitOfWork _unitOfWork;
@@ -35,6 +36,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
             return ids.ToHashSet();
         }
 
+        // update outcome on existing OfferAttempts
         public Task SetOutcomeAsync(Guid rideId, string driverId, OfferOutcome outcome)
         {
             return _unitOfWork.Connection.ExecuteAsync("""

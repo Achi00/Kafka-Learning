@@ -1,5 +1,6 @@
 using Dispatch.Worker.Channels;
 using Dispatch.Worker.Messaging;
+using Dispatch.Worker.Reservations;
 using Dispatch.Worker.RideMatches.Repositories;
 using Dispatch.Worker.RideMatches.Services;
 using Dispatch.Worker.Trips.Handlers;
@@ -50,6 +51,8 @@ builder.Services.AddHostedService<OutboxRelay>();
 
 // channel
 builder.Services.AddSingleton<OfferSignal>();
+// redis driver reservation
+builder.Services.AddSingleton<DriverReservations>();
 
 builder.Services.AddScoped<TripCreatedHandler>();
 builder.Services.AddScoped<TripCancelledHandler>();
