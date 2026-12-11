@@ -36,7 +36,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
             var ids = await connection.QueryAsync<string>("""
                 SELECT * from dbo.OfferAttempts
                 WHERE RideId = @RideId
-                """, new { rideId}, _unitOfWork.Transaction);
+                """, new { rideId});
 
             return ids.ToHashSet();
         }

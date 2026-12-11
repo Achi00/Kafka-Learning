@@ -29,8 +29,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
                     Status = match.Status.ToString(),
                     match.Deadline,
                     match.TripVersion
-                },
-                _unitOfWork.Transaction);
+                });
 
         public async Task<bool> TryCancelAsync(Guid rideId, int version)
         {

@@ -1,5 +1,4 @@
-﻿using Confluent.Kafka;
-using Dispatch.Worker.Channels;
+﻿using Dispatch.Worker.Channels;
 using Dispatch.Worker.RideMatches.Services;
 
 namespace Dispatch.Worker.Workers
