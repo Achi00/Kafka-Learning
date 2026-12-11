@@ -34,7 +34,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
             await using var connection = _connectionFactory.CreateConnection();
 
             var ids = await connection.QueryAsync<string>("""
-                SELECT * from dbo.OfferAttempts
+                SELECT DriverId from dbo.OfferAttempts
                 WHERE RideId = @RideId
                 """, new { rideId});
 
