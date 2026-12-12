@@ -31,18 +31,18 @@ namespace Dispatch.Worker.RideMatches.Repositories
                     match.TripVersion
                 }, _unitOfWork.Transaction);
 
-        public async Task<bool> TryCancelAsync(Guid rideId, int version)
+        public async Task<EndedMatch?> TryCancelAsync(Guid rideId, int version)
         {
             const string sql = $"""
                 UPDATE dbo.RideMatches
-                SET Status = '{nameof(RideMatchStatus.Cancelled)}', TripVersion = @Version, UpdatedAt = SYSUTCDATETIME()
+                SET Status = '{nameof(RideMatchStatus.Cancelled)}', CurrentDriverId = NULL, OfferExpiresAt = NULL, TripVersion = @Version, UpdatedAt = SYSUTCDATETIME()
+                OUTPUT inserted.RideId, deleted.CurrentDriverId AS DriverId
                 WHERE RideId = @RideId
                   AND Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
                   AND TripVersion < @Version
                 """;
 
-            var rows = await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId, Version = version }, _unitOfWork.Transaction);
-            return rows == 1;
+            return await _unitOfWork.Connection.QuerySingleOrDefaultAsync<EndedMatch>(sql, new { RideId = rideId, Version = version }, _unitOfWork.Transaction);
         }
         // marks ride match expired if deadline already passed
         // sets current driver id as null
