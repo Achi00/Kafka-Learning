@@ -45,19 +45,24 @@ namespace Dispatch.Worker.RideMatches.Repositories
             return rows == 1;
         }
         // marks ride match expired if deadline already passed
+        // sets current driver id as null
         // checks Deadline column
         // global ride match deadline, no new driver offer will be sent after deadline
-        public async Task<bool> TryFailExpiredAsync(Guid rideId)
+        // if null nothing changed
+        // driverId = null was status 'Searching'
+        // driverId had value? cleanup cause deadline passed
+        public async Task<EndedMatch?> TryFailExpiredAsync(Guid rideId)
         {
             const string sql = $"""
                 UPDATE dbo.RideMatches
-                SET Status = '{nameof(RideMatchStatus.Failed)}', UpdatedAt = SYSUTCDATETIME()
+                SET Status = '{nameof(RideMatchStatus.Failed)}', CurrentDriverId = NULL, OfferExpiresAt = NULL, UpdatedAt = SYSUTCDATETIME()
+                OUTPUT inserted.RideId, deleted.CurrentDriverId AS DriverId
                 WHERE RideId = @RideId
                   AND Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
                   AND Deadline <= SYSUTCDATETIME()
                 """;
 
-            return await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId }, _unitOfWork.Transaction) == 1;
+            return await _unitOfWork.Connection.QuerySingleOrDefaultAsync<EndedMatch>(sql, new { RideId = rideId }, _unitOfWork.Transaction);
         }
 
         // returns the driver whose offer expired, or null if the match already moved on
