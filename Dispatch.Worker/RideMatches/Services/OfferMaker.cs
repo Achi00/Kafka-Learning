@@ -120,6 +120,7 @@ namespace Dispatch.Worker.RideMatches.Services
             if (reservedDriverId is null)
             {
                 await _matchFailer.FailAsync(rideId, "Nobody Free", ct);
+                _logger.LogInformation("Ride {RideId}: no untried free driver among {Count} nearby, staying Searching", rideId, response.Drivers.Count);
                 return;
             }
 
