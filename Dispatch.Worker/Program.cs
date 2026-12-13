@@ -1,5 +1,6 @@
 using Dispatch.Worker.Channels;
 using Dispatch.Worker.Messaging;
+using Dispatch.Worker.Offers.Handlers;
 using Dispatch.Worker.Reservations;
 using Dispatch.Worker.RideMatches.Repositories;
 using Dispatch.Worker.RideMatches.Services;
@@ -67,6 +68,10 @@ builder.Services.AddScoped<OfferAttemptRepository>();
 builder.Services.AddScoped<MatchFailer>();
 builder.Services.AddScoped<OfferMaker>();
 builder.Services.AddScoped<OfferExpirer>();
+
+builder.Services.AddScoped<AcceptOfferHandler>();
+builder.Services.AddScoped<DeclineOfferHandler>();
+
 // trip events worker TripCreated, TripCancelled
 builder.Services.AddHostedService<TripEventsConsumer>();
 // trip match validation worker, if match is timed out marks it as one
