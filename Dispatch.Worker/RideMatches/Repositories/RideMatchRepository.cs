@@ -115,5 +115,17 @@ namespace Dispatch.Worker.RideMatches.Repositories
             return await _unitOfWork.Connection.ExecuteAsync(sql,
                 new { RideId = rideId, DriverId = driverId, ExpiresAt = expiresAt }, _unitOfWork.Transaction) == 1;
         }
+
+        // try match driver where status is offerec and expiration + grace period has not passed yet
+        public async Task<bool> TryMatchDriverAsync(Guid rideId, string driverId)
+        {
+            const string sql = $"""
+                UPDATE dbo.RideMatches
+                SET Status = '{nameof(RideMatchStatus.Matched)}, UpdatedAt = SYSUTCDATETIME()'
+                WHERE RideId = @RideId AND Status = '{nameof(RideMatchStatus.Offered)}' AND CurrentDriverId=@DriverId AND OfferExpiresAt > DATEADD(SECOND, -2, SYSUTCDATETIME())
+                """;
+
+            return await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId, CurrentDriverId = driverId }, _unitOfWork.Transaction) == 1;
+        }
     }
 }
