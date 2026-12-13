@@ -1,5 +1,8 @@
 ﻿using Dispatch.Worker.Offers.Commands;
+using Dispatch.Worker.Offers.Enums;
+using Dispatch.Worker.Offers.Handlers;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Dispatch.Worker.Offers.Endpoints
 {
@@ -16,19 +19,29 @@ namespace Dispatch.Worker.Offers.Endpoints
             return app;
         }
 
-        private static async Task<Results<NoContent, NotFound>> Accept(
+        private static async Task<Results<NoContent, NotFound, Conflict<ProblemDetails>>> Accept(
+            Guid rideId,
             AcceptOffer command,
             AcceptOfferHandler handler,
             CancellationToken ct)
         {
+            throw new NotImplementedException();
         }
-        private static async Task<Results<NoContent, NotFound>> Decline(
-            Guid offerId,
+        private static async Task<Results<NoContent, NotFound, Conflict<ProblemDetails>>> Decline(
+            Guid rideId,
             DeclineOffer command,
             DeclineOfferHandler handler,
             CancellationToken ct)
         {
+            throw new NotImplementedException();
         }
 
+        private static Results<NoContent, NotFound, Conflict<ProblemDetails>> ToHttp(OfferResponseResult result) =>
+            result switch
+            {
+                OfferResponseResult.Done => TypedResults.NoContent(),
+                OfferResponseResult.NotFound => TypedResults.NotFound(),
+                _ => TypedResults.Conflict(new ProblemDetails { Title = "Offer is no longer available." })
+            };
     }
 }
