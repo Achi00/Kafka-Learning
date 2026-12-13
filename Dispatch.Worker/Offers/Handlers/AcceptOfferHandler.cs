@@ -1,5 +1,4 @@
 ﻿using Dispatch.Worker.Offers.Commands;
-using Dispatch.Worker.Reservations;
 using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
@@ -26,8 +25,18 @@ namespace Dispatch.Worker.Offers.Handlers
         {
             await _unitOfWork.BeginAsync(ct);
 
-            //await _rideMatchRepository.
-            return true;
+            var matched = await _rideMatchRepository.TryMatchDriverAsync(rideId, command.DriverId);
+
+            if (matched)
+            {
+                // create event
+                // publish to outbox
+                // commit
+                return true;
+            }
+
+            // if dont matched rollback
+            return false;
         }
     }
 }

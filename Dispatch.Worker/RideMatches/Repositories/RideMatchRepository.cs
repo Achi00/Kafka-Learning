@@ -121,11 +121,11 @@ namespace Dispatch.Worker.RideMatches.Repositories
         {
             const string sql = $"""
                 UPDATE dbo.RideMatches
-                SET Status = '{nameof(RideMatchStatus.Matched)}, UpdatedAt = SYSUTCDATETIME()'
+                SET Status = '{nameof(RideMatchStatus.Matched)}', UpdatedAt = SYSUTCDATETIME()
                 WHERE RideId = @RideId AND Status = '{nameof(RideMatchStatus.Offered)}' AND CurrentDriverId=@DriverId AND OfferExpiresAt > DATEADD(SECOND, -2, SYSUTCDATETIME())
                 """;
 
-            return await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId, CurrentDriverId = driverId }, _unitOfWork.Transaction) == 1;
+            return await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId, DriverId = driverId }, _unitOfWork.Transaction) == 1;
         }
     }
 }
