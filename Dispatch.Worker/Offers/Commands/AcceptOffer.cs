@@ -1,0 +1,6 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Dispatch.Worker.Offers.Commands
+{
+    public sealed record AcceptOffer([Required, StringLength(50)] string DriverId);
+}

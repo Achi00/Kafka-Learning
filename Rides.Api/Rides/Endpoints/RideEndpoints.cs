@@ -29,7 +29,7 @@ namespace Rides.Api.Rides.Endpoints
 
         private static async Task<Results<NoContent, NotFound>> CancelRide(
             Guid rideId,
-            CancellRide command,
+            CancelRide command,
             CancelRideHandler handler,
             CancellationToken ct)
         {
