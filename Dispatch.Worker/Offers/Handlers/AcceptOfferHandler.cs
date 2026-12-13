@@ -1,5 +1,4 @@
-﻿using Confluent.Kafka;
-using Dispatch.Worker.Offers.Commands;
+﻿using Dispatch.Worker.Offers.Commands;
 using Dispatch.Worker.Offers.Enums;
 using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Repositories;
