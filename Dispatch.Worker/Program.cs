@@ -15,7 +15,7 @@ using RideHailing.Contracts.Locations;
 using RideHailing.Contracts.Setup;
 using StackExchange.Redis;
 
-var builder = Host.CreateApplicationBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
 // registed grpc clinet
 builder.Services.AddGrpcClient<DriverLocator.DriverLocatorClient>(o =>
@@ -74,5 +74,7 @@ builder.Services.AddHostedService<MatchProgressWorker>();
 // reads commited offers from channel, runs OfferMaker on every single onw
 builder.Services.AddHostedService<OfferDispatcherWorker>();
 
-var host = builder.Build();
-host.Run();
+
+var app = builder.Build();
+
+app.Run();

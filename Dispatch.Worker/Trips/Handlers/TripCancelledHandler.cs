@@ -85,6 +85,7 @@ namespace Dispatch.Worker.Trips.Handlers
             {
                 await _reservations.ReleaseAsync(cancelled.DriverId, cancelled.RideId);
             }
+
             _logger.LogInformation("Matching cancelled for ride {RideId}, trip version {Version}", evt.RideId, evt.Version);
         }
     }
