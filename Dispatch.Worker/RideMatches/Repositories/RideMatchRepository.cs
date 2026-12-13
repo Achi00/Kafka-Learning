@@ -128,6 +128,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
             return await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId, DriverId = driverId }, _unitOfWork.Transaction) == 1;
         }
 
+        // tryes to marks RideMatches as status Searching again in case driver declines status Offered RideMatches, so it can be offered to other drivers afterwards
         public async Task<bool> TryMarkSearchingAgainAsync(Guid rideId, string driverId)
         {
             const string sql = $"""

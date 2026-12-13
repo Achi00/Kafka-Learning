@@ -41,6 +41,7 @@ namespace Dispatch.Worker.Offers.Handlers
                 return exists ? OfferResponseResult.NoLongerAvailable : OfferResponseResult.NotFound;
             }
 
+            // mark offer outcome as accepted
             await _offerAttemptRepository.SetOutcomeAsync(rideId, command.DriverId, OfferOutcome.Accepted);
 
             var evt = new DriverAssigned(Guid.NewGuid(), rideId, command.DriverId, DateTimeOffset.UtcNow);
