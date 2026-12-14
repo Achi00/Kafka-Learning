@@ -67,6 +67,11 @@ namespace Dispatch.Worker.Reservations
             await transaction.ExecuteAsync();
         }
 
+        public async Task ForceClearBusyAsync(string driverId)
+        {
+            await _db.KeyDeleteAsync(driverId);
+        }
+
         // lua scrips to make 2 different check atomic in redis
         private const string ReserveIfNotBusyScript = """
             -- 

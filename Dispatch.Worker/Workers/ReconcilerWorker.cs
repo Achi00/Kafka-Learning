@@ -1,5 +1,4 @@
-﻿using Confluent.Kafka;
-using Dapper;
+﻿using Dapper;
 using Dispatch.Worker.Reservations;
 using Dispatch.Worker.RideMatches.Enums;
 using RideHailing.BuildingBlocks.Data.Interfaces;
@@ -31,6 +30,7 @@ namespace Dispatch.Worker.Workers
         private async Task ReconcileAsync(CancellationToken ct)
         {
             Dictionary<string, Guid> matched;
+            // get data from sql
             await using (var conn = _connectionFactory.CreateConnection())
             {
                 matched = (await conn.QueryAsync<(string DriverId, Guid RideId)>($"""
@@ -38,7 +38,40 @@ namespace Dispatch.Worker.Workers
                 WHERE Status = '{nameof(RideMatchStatus.Matched)}'
                 """)).ToDictionary(r => r.DriverId, r => r.RideId);
             }
-           
+
+            // add in redis if missing, idempotent
+            foreach (var (driverId, rideId) in matched)
+            {
+                await _driverReservations.MarkBusyAsync(driverId, rideId);    
+            }
+
+            // is busy in redis bit not mathes sql
+            foreach (var driverId in await _driverReservations.GetBusyDriverIdsAsync())
+            {
+                if (matched.ContainsKey(driverId))
+                {
+                    continue;
+                }
+                // re-check: see below
+                if (await IsMatchedNowAsync(driverId))
+                {
+                    continue;
+                }
+                await _driverReservations.ForceClearBusyAsync(driverId);
+                _logger.LogWarning("Removed stale busy flag for {DriverId}", driverId);
+            }
+        }
+
+        // check sql for source of truth to see driver id with matched status exists
+        private async Task<bool> IsMatchedNowAsync(string driverId)
+        {
+            await using var conn = _connectionFactory.CreateConnection();
+            return await conn.ExecuteScalarAsync<bool>($"""
+                SELECT CASE WHEN EXISTS (
+                    SELECT 1 FROM dbo.RideMatches
+                    WHERE CurrentDriverId = @DriverId AND Status = '{nameof(RideMatchStatus.Matched)}'
+                ) THEN 1 ELSE 0 END
+                """, new { DriverId = driverId });
         }
     }
 }
