@@ -47,17 +47,18 @@ namespace Dispatch.Worker.Offers.Handlers
             // mark offer outcome as declined
             await _offerAttemptRepository.SetOutcomeAsync(rideId, command.DriverId, OfferOutcome.Declined);
 
+            // logically no one will consume this event so cant see point why I should publish it..
             // create event for outbox
-            var evt = new DriverDeclined(Guid.NewGuid(), rideId, command.DriverId, DateTimeOffset.UtcNow);
+            //var evt = new DriverDeclined(Guid.NewGuid(), rideId, command.DriverId, DateTimeOffset.UtcNow);
 
-            await _outboxRepository.AddAsync(new OutboxMessage
-            {
-                MessageId = evt.EventId,
-                Topic = Topics.DispatchEvents,
-                MessageKey = rideId.ToString(),
-                Type = nameof(DriverDeclined),
-                Payload = JsonSerializer.Serialize(evt)
-            });
+            //await _outboxRepository.AddAsync(new OutboxMessage
+            //{
+            //    MessageId = evt.EventId,
+            //    Topic = Topics.DispatchEvents,
+            //    MessageKey = rideId.ToString(),
+            //    Type = nameof(DriverDeclined),
+            //    Payload = JsonSerializer.Serialize(evt)
+            //});
 
             await _unitOfWork.CommitAsync(ct);
 
