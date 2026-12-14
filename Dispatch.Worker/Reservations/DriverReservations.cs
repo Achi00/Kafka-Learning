@@ -12,6 +12,7 @@ namespace Dispatch.Worker.Reservations
             _db = redis.GetDatabase();
         }
 
+        // keys
         private static string OfferKey(string driverId) => $"driver:{driverId}:offer";
         private static string BusyKey(string driverId) => $"driver:{driverId}:busy";
 
@@ -32,6 +33,12 @@ namespace Dispatch.Worker.Reservations
         public async Task MarkBusyAsync(string driverId, Guid rideId)
         {
             await _db.StringSetAsync(BusyKey(driverId), rideId.ToString());
+        }
+
+        // check if driver is busy
+        public async Task<bool> IsBusyAsync(string driverId)
+        {
+            return await _db.KeyExistsAsync(BusyKey(driverId));
         }
     }
 }
