@@ -117,12 +117,17 @@ namespace Dispatch.Worker.RideMatches.Repositories
         }
 
         // try match driver where status is offerec and expiration + grace period has not passed yet
+        // indexed lookup to check if driver already matched, if exists refuse
         public async Task<bool> TryMatchDriverAsync(Guid rideId, string driverId)
         {
             const string sql = $"""
                 UPDATE dbo.RideMatches
                 SET Status = '{nameof(RideMatchStatus.Matched)}', UpdatedAt = SYSUTCDATETIME()
-                WHERE RideId = @RideId AND Status = '{nameof(RideMatchStatus.Offered)}' AND CurrentDriverId = @DriverId AND OfferExpiresAt > DATEADD(SECOND, -2, SYSUTCDATETIME())
+                WHERE RideId = @RideId AND Status = '{nameof(RideMatchStatus.Offered)}' 
+                    AND CurrentDriverId = @DriverId 
+                    AND OfferExpiresAt > DATEADD(SECOND, -2, SYSUTCDATETIME())
+                    AND NOT EXISTS (SELECT 1 FROM dbo.RideMatches
+                        WHERE CurrentDriverId = @DriverId AND Status = 'Matched')
                 """;
 
             return await _unitOfWork.Connection.ExecuteAsync(sql, new { RideId = rideId, DriverId = driverId }, _unitOfWork.Transaction) == 1;
