@@ -12,18 +12,30 @@ namespace Dispatch.Worker.Reservations
             _db = redis.GetDatabase();
         }
 
+        // lua scrips to make 2 different check atomic in redis
+        private const string ReserveIfNotBusyScript = """
+            -- 
+            if redis.call('EXISTS', KEYS[1]) == 1 then
+                return 0
+            end
+            -- reseved
+            if redis.call('SET', KEYS[2], ARGV[1], 'NX', 'PX', ARGV[2]) then
+                return 1
+            end
+            return 0  
+            """;
+
         // keys
         private static string OfferKey(string driverId) => $"driver:{driverId}:offer";
         private static string BusyKey(string driverId) => $"driver:{driverId}:busy";
 
-        // reserver ride based on offer ride state
-        public Task<bool> TryReserveAsync(string driverId, Guid rideId, TimeSpan ttl) =>
-            _db.StringSetAsync(OfferKey(driverId), rideId.ToString(), ttl, When.NotExists);
-
-        // reserves driver status as busy, because driver accepted ride offer
-        public async Task MarkBusyAsync(string driverId, Guid rideId)
+        // reserver ride based on offer ride state, only if driver is not busy, chack atomicly
+        public async Task<bool> TryReserveAsync(string driverId, Guid rideId, TimeSpan ttl)
         {
-            await _db.StringSetAsync(BusyKey(driverId), rideId.ToString());
+            var result = await _db.ScriptEvaluateAsync(ReserveIfNotBusyScript,
+                keys: [BusyKey(driverId), OfferKey(driverId)],
+                values: [rideId.ToString(), (long)ttl.TotalMilliseconds]);
+            return (int)result == 1;
         }
 
         // check if driver is busy

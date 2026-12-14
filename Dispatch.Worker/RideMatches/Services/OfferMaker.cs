@@ -100,11 +100,6 @@ namespace Dispatch.Worker.RideMatches.Services
 
             foreach (var candidate in candidates)
             {
-                // check if driver is busy, skip
-                if (await _reservations.IsBusyAsync(candidate.DriverId))
-                {
-                    continue;
-                }
                 // create reservation in redis only if it not exists, like this we avoid sending multiple offers to single driver, avoiding race condition
                 // NX PX redis command
                 var reserved = await _reservations.TryReserveAsync(
