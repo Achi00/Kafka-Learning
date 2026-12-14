@@ -51,6 +51,9 @@ services:
     container_name: redis
     ports:
       - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
 
   redisinsight:
     image: redis/redisinsight:latest
@@ -70,3 +73,4 @@ services:
       - kafka
 volumes:
      kafka-data:
+     redis-data:
