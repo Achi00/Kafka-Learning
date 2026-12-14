@@ -20,15 +20,6 @@ namespace Dispatch.Worker.Reservations
         public Task<bool> TryReserveAsync(string driverId, Guid rideId, TimeSpan ttl) =>
             _db.StringSetAsync(OfferKey(driverId), rideId.ToString(), ttl, When.NotExists);
 
-        // deletes driver reservation key
-        public async Task ReleaseAsync(string driverId, Guid rideId)
-        {
-            var transaction = _db.CreateTransaction();
-            transaction.AddCondition(Condition.StringEqual(OfferKey(driverId), rideId.ToString()));
-            _ = transaction.KeyDeleteAsync(OfferKey(driverId));
-            await transaction.ExecuteAsync();
-        }
-
         // reserves driver status as busy, because driver accepted ride offer
         public async Task MarkBusyAsync(string driverId, Guid rideId)
         {
@@ -40,5 +31,20 @@ namespace Dispatch.Worker.Reservations
         {
             return await _db.KeyExistsAsync(BusyKey(driverId));
         }
+
+        // deletes driver reservation key, passes :offer
+        public Task ReleaseAsync(string driverId, Guid rideId) => DeleteIfEqualAsync(OfferKey(driverId), rideId);
+        // deletes driver busy key, passes :busy
+        public Task ClearBusyAsync(string driverId, Guid rideId) => DeleteIfEqualAsync(BusyKey(driverId), rideId);
+
+        // helper, acts base on key subfix
+        private async Task DeleteIfEqualAsync(string key, Guid rideId)
+        {
+            var transaction = _db.CreateTransaction();
+            transaction.AddCondition(Condition.StringEqual(key, rideId.ToString()));
+            _ = transaction.KeyDeleteAsync(key);
+            await transaction.ExecuteAsync();
+        }
+
     }
 }
