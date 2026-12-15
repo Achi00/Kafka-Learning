@@ -33,44 +33,41 @@ namespace Dispatch.Worker.Workers
         // checks if slq and redis data are matching, to avoid out of sync state on driver status
         private async Task ReconcileAsync(CancellationToken ct)
         {
-            try
+            const int PageSize = 1000;
+            var lastRideId = Guid.Empty;
+            while (true)
             {
-                Dictionary<string, Guid> matched;
-                // get data from sql
-                await using (var conn = _connectionFactory.CreateConnection())
+                try
                 {
-                    matched = (await conn.QueryAsync<(string DriverId, Guid RideId)>($"""
-                        SELECT TOP (1000) CurrentDriverId AS DriverId, RideId FROM dbo.RideMatches
-                        WHERE Status = '{nameof(RideMatchStatus.Matched)}'
-                        """)).ToDictionary(r => r.DriverId, r => r.RideId);
-                }
-
-                // add in redis if missing, idempotent, checks in local dictionart which takes data from sql
-                foreach (var (driverId, rideId) in matched)
-                {
-                    await _driverReservations.MarkBusyAsync(driverId, rideId);
-                }
-
-                // is busy in redis bit not mathes sql
-                foreach (var driverId in await _driverReservations.GetBusyDriverIdsAsync())
-                {
-                    // if redis busy driverId and local dicntionary matches all data in inline carry on
-                    if (matched.ContainsKey(driverId))
+                    // get data from slq, only 1000 at the time, list is fine
+                    List<(string DriverId, Guid RideId)> page;
+                    await using (var conn = _connectionFactory.CreateConnection())
                     {
-                        continue;
+                        page = (await conn.QueryAsync<(string DriverId, Guid RideId)>($"""
+                        SELECT TOP (@PageSize) CurrentDriverId AS DriverId, RideId
+                        FROM dbo.RideMatches
+                        WHERE Status = '{nameof(RideMatchStatus.Matched)}' AND RideId > @LastRideId
+                        ORDER BY RideId
+                        """, new { PageSize, LastRideId = lastRideId })).ToList();
                     }
-                    // re-check due to read write timing on above sql query, if driverId accepts ride, if sql also sayes not matched, driver is stale
-                    if (await IsMatchedNowAsync(driverId))
+
+                    // add in redis if missing, idempotent, checks in local dictionart which takes data from sql
+                    foreach (var (driverId, rideId) in page)
                     {
-                        continue;
+                        await _driverReservations.MarkBusyAsync(driverId, rideId);
                     }
-                    await _driverReservations.ForceClearBusyAsync(driverId);
-                    _logger.LogWarning("Removed stale busy flag for {DriverId}", driverId);
+
+                    if (page.Count < PageSize)
+                    {
+                        break;
+                    }
+                    // update to carry on after last frow
+                    lastRideId = page[^1].RideId;
                 }
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogError(ex, "Busy-flag reconciliation failed, will retry next tick");
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.LogError(ex, "Busy-flag reconciliation failed, will retry next tick");
+                }
             }
         }
 
