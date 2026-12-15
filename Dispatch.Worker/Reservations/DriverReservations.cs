@@ -72,9 +72,13 @@ namespace Dispatch.Worker.Reservations
             await _db.KeyDeleteAsync(driverId);
         }
 
-        public IAsyncEnumerable<string> ScanBusyDriverIdsAsync()
+        // SSCAN, reads busy keyset in chunks, yield driver ids to be stored in local list and used to remove stale drivers from redis
+        public async IAsyncEnumerable<string> ScanBusyDriverIdsAsync()
         {
-            throw new NotImplementedException();
+            await foreach (var member in _db.SetScanAsync(BusySetKey))
+            {
+                yield return member.ToString();
+            }
         }
 
         // lua scrips to make 2 different check atomic in redis
