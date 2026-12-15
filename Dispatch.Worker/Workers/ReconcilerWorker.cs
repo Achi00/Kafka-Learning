@@ -40,9 +40,9 @@ namespace Dispatch.Worker.Workers
                 await using (var conn = _connectionFactory.CreateConnection())
                 {
                     matched = (await conn.QueryAsync<(string DriverId, Guid RideId)>($"""
-                SELECT CurrentDriverId AS DriverId, RideId FROM dbo.RideMatches
-                WHERE Status = '{nameof(RideMatchStatus.Matched)}'
-                """)).ToDictionary(r => r.DriverId, r => r.RideId);
+                        SELECT TOP (1000) CurrentDriverId AS DriverId, RideId FROM dbo.RideMatches
+                        WHERE Status = '{nameof(RideMatchStatus.Matched)}'
+                        """)).ToDictionary(r => r.DriverId, r => r.RideId);
                 }
 
                 // add in redis if missing, idempotent, checks in local dictionart which takes data from sql

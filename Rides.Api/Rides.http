@@ -39,3 +39,13 @@ Content-Type: application/json
 {
   "riderId": "rider-1"
 }
+
+### driver offers
+POST {{host}}/{{offerId}}/accept
+Content-Type: application/json
+
+{
+  "riderId": "rider-1",
+  "pickupLat": 41.6933,
+  "pickupLng": 44.8015
+}

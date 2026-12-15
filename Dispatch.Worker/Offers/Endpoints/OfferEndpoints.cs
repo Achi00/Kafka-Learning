@@ -25,7 +25,8 @@ namespace Dispatch.Worker.Offers.Endpoints
             AcceptOfferHandler handler,
             CancellationToken ct)
         {
-            throw new NotImplementedException();
+            var result = await handler.HandleAsync(rideId, command, ct);
+            return ToHttp(result);
         }
         private static async Task<Results<NoContent, NotFound, Conflict<ProblemDetails>>> Decline(
             Guid rideId,
@@ -33,7 +34,8 @@ namespace Dispatch.Worker.Offers.Endpoints
             DeclineOfferHandler handler,
             CancellationToken ct)
         {
-            throw new NotImplementedException();
+            var result = await handler.HandleAsync(rideId, command, ct);
+            return ToHttp(result);
         }
 
         private static Results<NoContent, NotFound, Conflict<ProblemDetails>> ToHttp(OfferResponseResult result) =>
