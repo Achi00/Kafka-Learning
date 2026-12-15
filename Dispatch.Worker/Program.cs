@@ -1,5 +1,6 @@
 using Dispatch.Worker.Channels;
 using Dispatch.Worker.Messaging;
+using Dispatch.Worker.Offers.Endpoints;
 using Dispatch.Worker.Offers.Handlers;
 using Dispatch.Worker.Reservations;
 using Dispatch.Worker.RideMatches.Repositories;
@@ -83,5 +84,7 @@ builder.Services.AddHostedService<ReconcilerWorker>();
 
 
 var app = builder.Build();
+
+app.MapOfferEndpoints();
 
 app.Run();
