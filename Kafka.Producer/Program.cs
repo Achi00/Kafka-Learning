@@ -29,6 +29,8 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddSingleton<DeadLetterPublisher>();
 //builder.Services.AddSingleton<OfferResponder>();
 
+builder.Services.AddHostedService<DriverOffersConsumer>();
+
 
 var host = builder.Build();
 

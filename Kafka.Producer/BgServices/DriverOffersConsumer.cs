@@ -1,12 +1,46 @@
-﻿using Microsoft.Extensions.Hosting;
+﻿using Confluent.Kafka;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using RideHailing.BuildingBlocks.Kafka;
+using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Setup;
+using System.ComponentModel.DataAnnotations;
 
 namespace DriverSimulator.BgServices
 {
-    public sealed class DriverOffersConsumer : BackgroundService
+    public sealed class DriverOffersConsumer(
+    IOptions<KafkaOptions> kafkaOptions,
+    IOptions<KafkaConsumerOptions> consumerOptions,
+    DeadLetterPublisher deadLetters,
+    ILogger<DriverOffersConsumer> logger)
+    : KafkaConsumerService(kafkaOptions, consumerOptions, deadLetters, logger)
     {
-        protected override Task ExecuteAsync(CancellationToken stoppingToken)
+        protected override string SourceTopic => Topics.DriverOffers;
+        protected override AutoOffsetReset OffsetReset => AutoOffsetReset.Latest;
+
+        protected override async Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct)
         {
-            throw new NotImplementedException();
+            if (!TryReadMessageHeaders(cr, out _, out var messageType))
+            {
+                await DeadLetters.PublishAsync(cr, SourceTopic,
+                    new ValidationException("Missing or invalid message-id / message-type header"), ct);
+                return;
+            }
+
+            switch (messageType)
+            {
+                case nameof(DriverOffered):
+                    var offered = await DeserializeOrDeadLetterAsync<DriverOffered>(cr, _ => { }, ct);
+                    if (offered is null) return;
+                    Logger.LogInformation("{DriverId}: offered ride {RideId}, expires {ExpiresAt:HH:mm:ss}",
+                        offered.DriverId, offered.RideId, offered.ExpiresAt);
+                    break;
+
+
+                default:
+                    Logger.LogDebug("Ignoring {MessageType}", messageType);
+                    break;
+            }
         }
     }
 }
