@@ -1,6 +1,6 @@
 @host = https://localhost:7037
 @dispatch = http://localhost:5000
-@rideId = 80533527-ecd6-4e78-a3eb-95b9bd53097c
+@rideId = d5bfcc96-cfbc-42ee-89ca-345ab97d27c9
 
 
 ### Valid ride request, status code 201
@@ -46,5 +46,5 @@ POST {{dispatch}}/offers/{{rideId}}/accept
 Content-Type: application/json
 
 {
-  "driverId": "driver-42"
+  "driverId": "driver-47"
 }
