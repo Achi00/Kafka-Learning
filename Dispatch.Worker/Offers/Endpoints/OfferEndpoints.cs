@@ -12,9 +12,9 @@ namespace Dispatch.Worker.Offers.Endpoints
         {
             var offers = app.MapGroup("/offers").WithTags("Offers");
 
-            offers.MapPost("/{offerId:guid}/accept", Accept).WithName("AcceptOffer");
+            offers.MapPost("/{rideId:guid}/accept", Accept).WithName("AcceptOffer");
 
-            offers.MapPost("/{offerId:guid}/decline", Decline).WithName("DeclineOffer");
+            offers.MapPost("/{rideId:guid}/decline", Decline).WithName("DeclineOffer");
 
             return app;
         }
