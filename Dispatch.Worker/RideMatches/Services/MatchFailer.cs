@@ -1,0 +1,64 @@
+﻿using Dispatch.Worker.Reservations;
+using Dispatch.Worker.RideMatches.Enums;
+using Dispatch.Worker.RideMatches.Repositories;
+using RideHailing.BuildingBlocks.Data.Interfaces;
+using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Setup;
+using System.Text.Json;
+
+namespace Dispatch.Worker.RideMatches.Services
+{
+    public sealed class MatchFailer
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly RideMatchRepository _rideMatchRepository;
+        private readonly OutboxRepository _outboxRepository;
+        private readonly DriverReservations _reservations;
+        private readonly OfferAttemptRepository _offerAttemptRepository;
+
+        public MatchFailer(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, DriverReservations reservations, OfferAttemptRepository offerAttemptRepository)
+        {
+            _unitOfWork = unitOfWork;
+            _rideMatchRepository = rideMatchRepository;
+            _outboxRepository = outboxRepository;
+            _reservations = reservations;
+            _offerAttemptRepository = offerAttemptRepository;
+        }
+
+        public async Task FailAsync(Guid rideId, string reason, CancellationToken ct)
+        {
+            await _unitOfWork.BeginAsync(ct);
+
+            // tryes to mark ride as expired if time is up and ride status is Searching or Offered, if holds current Driver Id value, cleans it up
+            var ended = await _rideMatchRepository.TryFailExpiredAsync(rideId);
+            if (ended is null)
+            {
+                return;
+            }
+
+            // if driver id still exists count as offer attempt
+            if (ended.DriverId is not null)
+            {
+                await _offerAttemptRepository.SetOutcomeAsync(rideId, ended.DriverId, OfferOutcome.Cancelled);
+            }
+
+            var evt = new MatchFailed(Guid.NewGuid(), rideId, reason, DateTimeOffset.UtcNow);
+            await _outboxRepository.AddAsync(new OutboxMessage
+            {
+                MessageId = evt.EventId,
+                Topic = Topics.DispatchEvents,
+                MessageKey = rideId.ToString(),
+                Type = nameof(MatchFailed),
+                Payload = JsonSerializer.Serialize(evt)
+            });
+
+            await _unitOfWork.CommitAsync(ct);
+
+            if (ended.DriverId is not null)
+            {
+                await _reservations.ReleaseAsync(ended.DriverId, rideId);
+            }
+        }
+    }
+}

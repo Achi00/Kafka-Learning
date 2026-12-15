@@ -487,3 +487,4 @@ $RECYCLE.BIN/
 *.swp
 /Rides.Api/appsettings.json
 /Trips.Worker/appsettings.json
+/Dispatch.Worker/appsettings.json

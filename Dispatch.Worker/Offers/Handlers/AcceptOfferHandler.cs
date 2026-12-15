@@ -1,0 +1,65 @@
+﻿using Dispatch.Worker.Offers.Commands;
+using Dispatch.Worker.Offers.Enums;
+using Dispatch.Worker.RideMatches.Enums;
+using Dispatch.Worker.RideMatches.Repositories;
+using RideHailing.BuildingBlocks.Data.Interfaces;
+using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Setup;
+using System.Text.Json;
+
+namespace Dispatch.Worker.Offers.Handlers
+{
+    public class AcceptOfferHandler
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        private readonly RideMatchRepository _rideMatchRepository;
+
+        private readonly OutboxRepository _outboxRepository;
+        private readonly OfferAttemptRepository _offerAttemptRepository;
+        private readonly ILogger<AcceptOfferHandler> _logger;
+
+        public AcceptOfferHandler(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, OfferAttemptRepository offerAttemptRepository, ILogger<AcceptOfferHandler> logger)
+        {
+            _unitOfWork = unitOfWork;
+            _rideMatchRepository = rideMatchRepository;
+            _outboxRepository = outboxRepository;
+            _offerAttemptRepository = offerAttemptRepository;
+            _logger = logger;
+        }
+
+        public async Task<OfferResponseResult> HandleAsync(Guid rideId, AcceptOffer command, CancellationToken ct)
+        {
+            await _unitOfWork.BeginAsync(ct);
+
+            // if match did not happend
+            if (!await _rideMatchRepository.TryMatchDriverAsync(rideId, command.DriverId))
+            {
+                // returns RideMatch? -> boolian if not null
+                var exists = await _rideMatchRepository.GetAsync(rideId) is not null;
+                return exists ? OfferResponseResult.NoLongerAvailable : OfferResponseResult.NotFound;
+            }
+
+            // mark offer outcome as accepted
+            await _offerAttemptRepository.SetOutcomeAsync(rideId, command.DriverId, OfferOutcome.Accepted);
+
+            var evt = new DriverAssigned(Guid.NewGuid(), rideId, command.DriverId, DateTimeOffset.UtcNow);
+
+            await _outboxRepository.AddAsync(new OutboxMessage
+            {
+                MessageId = evt.EventId,
+                Topic = Topics.DispatchEvents,
+                MessageKey = rideId.ToString(),
+                Type = nameof(DriverAssigned),
+                Payload = JsonSerializer.Serialize(evt)
+            });
+
+            await _unitOfWork.CommitAsync(ct);
+
+            _logger.LogInformation("Ride {RideId} matched with {DriverId}", rideId, command.DriverId);
+
+            return OfferResponseResult.Done;
+        }
+    }
+}

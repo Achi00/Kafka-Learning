@@ -21,7 +21,14 @@ namespace RideHailing.Contracts.Setup
             }
             catch (CreateTopicsException e) when (e.Results.All(r => r.Error.Code == ErrorCode.TopicAlreadyExists))
             {
-                // already exists ignore
+                // get metadata by topic name, verifies existing topics, if passed partition count equals actual count
+                var meta = admin.GetMetadata(name, TimeSpan.FromSeconds(10));
+                var actual = meta.Topics.Single().Partitions.Count;
+                if (actual != partitions)
+                {
+                    throw new InvalidOperationException($"Topic '{name}' has {actual} partitions, expected {partitions}.");
+                }
+                    
             }
         }
     }

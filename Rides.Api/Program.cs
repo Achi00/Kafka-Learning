@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;

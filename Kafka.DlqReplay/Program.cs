@@ -1,9 +1,9 @@
 ﻿using Confluent.Kafka;
 using RideHailing.Contracts.Setup;
-using System.Globalization;
 using System.Text;
 
-var groupId = args.Length > 0 ? args[0] : "dispatch";
+// TODO: fix later
+var groupId = "location-service";
 
 // returns name for dql {groupId}.{topic}.dlq, same for "Retry"
 var dlq = Topics.DeadLetter(groupId, Topics.DriverLocations);

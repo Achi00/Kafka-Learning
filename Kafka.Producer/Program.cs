@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data;
 using RideHailing.BuildingBlocks.Data.Interfaces;
+using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Setup;
 
@@ -24,6 +25,9 @@ builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(con
 // outbox repository
 builder.Services.AddScoped<OutboxRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+builder.Services.AddSingleton<DeadLetterPublisher>();
+//builder.Services.AddSingleton<OfferResponder>();
 
 
 var host = builder.Build();

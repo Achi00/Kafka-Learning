@@ -1,5 +1,6 @@
 @host = https://localhost:7037
-@rideId = d7f54c29-bc72-49f5-936f-f5c99d351b8a
+@dispatch = http://localhost:5000
+@rideId = d5bfcc96-cfbc-42ee-89ca-345ab97d27c9
 
 
 ### Valid ride request, status code 201
@@ -8,8 +9,8 @@ Content-Type: application/json
 
 {
   "riderId": "rider-1",
-  "pickupLat": 41.7151,
-  "pickupLng": 44.8271
+  "pickupLat": 41.6933,
+  "pickupLng": 44.8015
 }
 
 ### Pickup outside Tbilisi, status code 400
@@ -38,4 +39,12 @@ Content-Type: application/json
 
 {
   "riderId": "rider-1"
+}
+
+### driver offers accepts or declines
+POST {{dispatch}}/offers/{{rideId}}/accept
+Content-Type: application/json
+
+{
+  "driverId": "driver-47"
 }

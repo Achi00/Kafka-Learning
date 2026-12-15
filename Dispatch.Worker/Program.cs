@@ -1,0 +1,90 @@
+using Dispatch.Worker.Channels;
+using Dispatch.Worker.Messaging;
+using Dispatch.Worker.Offers.Endpoints;
+using Dispatch.Worker.Offers.Handlers;
+using Dispatch.Worker.Reservations;
+using Dispatch.Worker.RideMatches.Repositories;
+using Dispatch.Worker.RideMatches.Services;
+using Dispatch.Worker.Trips.Handlers;
+using Dispatch.Worker.Workers;
+using RideHailing.BuildingBlocks.Data;
+using RideHailing.BuildingBlocks.Data.Interfaces;
+using RideHailing.BuildingBlocks.Inbox;
+using RideHailing.BuildingBlocks.Kafka;
+using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.BuildingBlocks.Outbox.Options;
+using RideHailing.Contracts.Locations;
+using RideHailing.Contracts.Setup;
+using StackExchange.Redis;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// registed grpc clinet
+builder.Services.AddGrpcClient<DriverLocator.DriverLocatorClient>(o =>
+{
+    o.Address = new Uri(builder.Configuration["Services:LocationService"]!);
+});
+
+// slq and redis
+var connectionString = builder.Configuration["Database:DefaultConnection"]
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is missing.");
+
+builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(connectionString));
+
+builder.Services.AddSingleton<IConnectionMultiplexer>(
+    ConnectionMultiplexer.Connect(
+        builder.Configuration["Redis:ConnectionString"]!
+    )
+);
+
+// kafka setup and options
+builder.Services.AddKafka();
+builder.Services.AddOptions<KafkaConsumerOptions>()
+    .BindConfiguration(KafkaConsumerOptions.Section)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.Configure<OutboxRelayOptions>(o =>
+    o.Topics.Add(new TopicDefinition(Topics.DispatchEvents, Topics.DispatchEventsPartitions)));
+
+// dlq
+builder.Services.AddSingleton<DeadLetterPublisher>();
+builder.Services.AddHostedService<OutboxRelay>();
+
+// channel
+builder.Services.AddSingleton<OfferSignal>();
+// redis driver reservation
+builder.Services.AddSingleton<DriverReservations>();
+
+builder.Services.AddScoped<TripCreatedHandler>();
+builder.Services.AddScoped<TripCancelledHandler>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+builder.Services.AddScoped<InboxRepository>();
+builder.Services.AddScoped<OutboxRepository>();
+
+builder.Services.AddScoped<RideMatchRepository>();
+builder.Services.AddScoped<OfferAttemptRepository>();
+// light class acts as repository, is to publish outbox of expired ride match and to update RideMatch in db
+builder.Services.AddScoped<MatchFailer>();
+builder.Services.AddScoped<OfferMaker>();
+builder.Services.AddScoped<OfferExpirer>();
+
+builder.Services.AddScoped<AcceptOfferHandler>();
+builder.Services.AddScoped<DeclineOfferHandler>();
+
+// trip events worker TripCreated, TripCancelled
+builder.Services.AddHostedService<TripEventsConsumer>();
+// trip match validation worker, if match is timed out marks it as one
+builder.Services.AddHostedService<MatchProgressWorker>();
+// reads commited offers from channel, runs OfferMaker on every single onw
+builder.Services.AddHostedService<OfferDispatcherWorker>();
+// syncs redis and sql data in case redis looses it, runs once at startup and then every 30 seconds
+builder.Services.AddHostedService<ReconcilerWorker>();
+
+
+var app = builder.Build();
+
+app.MapOfferEndpoints();
+
+app.Run();
