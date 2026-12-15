@@ -78,6 +78,8 @@ builder.Services.AddHostedService<TripEventsConsumer>();
 builder.Services.AddHostedService<MatchProgressWorker>();
 // reads commited offers from channel, runs OfferMaker on every single onw
 builder.Services.AddHostedService<OfferDispatcherWorker>();
+// syncs redis and sql data in case redis looses it, runs once at startup and then every 30 seconds
+builder.Services.AddHostedService<ReconcilerWorker>();
 
 
 var app = builder.Build();
