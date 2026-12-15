@@ -72,6 +72,11 @@ namespace Dispatch.Worker.Reservations
             await _db.KeyDeleteAsync(driverId);
         }
 
+        public IAsyncEnumerable<string> ScanBusyDriverIdsAsync()
+        {
+            throw new NotImplementedException();
+        }
+
         // lua scrips to make 2 different check atomic in redis
         private const string ReserveIfNotBusyScript = """
             -- 
