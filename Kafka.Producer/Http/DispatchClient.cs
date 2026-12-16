@@ -15,9 +15,18 @@ namespace DriverSimulator.Http
         {
             using var client = _httpClient.CreateClient("Dispatch");
 
-            var payload = JsonSerializer.Serialize(driverId);
+            var payload = new { driverId };
 
             var response = await client.PostAsJsonAsync($"offers/{rideId}/accept", payload, ct);
+            response.EnsureSuccessStatusCode();
+        }
+        public async Task DeclineOfferAsync(string rideId, string driverId, CancellationToken ct)
+        {
+            using var client = _httpClient.CreateClient("Dispatch");
+
+            var payload = new { driverId };
+
+            var response = await client.PostAsJsonAsync($"offers/{rideId}/decline", payload, ct);
             response.EnsureSuccessStatusCode();
         }
     }

@@ -48,3 +48,9 @@ Content-Type: application/json
 {
   "driverId": "driver-47"
 }
+POST {{dispatch}}/offers/{{rideId}}/decline
+Content-Type: application/json
+
+{
+  "driverId": "driver-47"
+}
