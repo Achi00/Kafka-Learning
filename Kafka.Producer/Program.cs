@@ -1,4 +1,5 @@
 ﻿using DriverSimulator.BgServices;
+using DriverSimulator.Http;
 using DriverSimulator.Offers.Services;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data;
@@ -34,6 +35,8 @@ builder.Services.AddSingleton<DeadLetterPublisher>();
 builder.Services.AddSingleton<OfferResponder>();
 
 builder.Services.AddHostedService<DriverOffersConsumer>();
+
+builder.Services.AddSingleton<DispatchClient>();
 
 // http client factory
 builder.Services.AddHttpClient("Dispatch", client =>
