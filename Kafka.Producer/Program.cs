@@ -31,6 +31,17 @@ builder.Services.AddSingleton<DeadLetterPublisher>();
 
 builder.Services.AddHostedService<DriverOffersConsumer>();
 
+// http client factory
+builder.Services.AddHttpClient("Dispatch", client =>
+{
+    var dispatchUrl = builder.Configuration["Services:Dispatch"]
+        ?? throw new InvalidOperationException("Services:Dispatch URL is not configured.");
+
+    client.BaseAddress = new Uri(dispatchUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+
 
 var host = builder.Build();
 

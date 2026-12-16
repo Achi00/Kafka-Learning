@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using DriverSimulator.Http;
+using Microsoft.Extensions.Logging;
 
 namespace DriverSimulator.Offers.Services
 {
