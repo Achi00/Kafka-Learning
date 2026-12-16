@@ -1,4 +1,5 @@
 ﻿using DriverSimulator.BgServices;
+using DriverSimulator.Offers.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
@@ -27,7 +28,7 @@ builder.Services.AddScoped<OutboxRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddSingleton<DeadLetterPublisher>();
-//builder.Services.AddSingleton<OfferResponder>();
+builder.Services.AddSingleton<OfferResponder>();
 
 builder.Services.AddHostedService<DriverOffersConsumer>();
 

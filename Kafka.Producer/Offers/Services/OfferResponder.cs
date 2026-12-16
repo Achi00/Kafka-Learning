@@ -11,6 +11,8 @@ namespace DriverSimulator.Offers.Services
     {
         private readonly DispatchClient _dispatchClient;
         private readonly ILogger<OfferResponder> _logger;
+
+        // keep pending offers locally, avoids duplicates removes on withdrawn
         private readonly ConcurrentDictionary<(string DriverId, Guid RideId), CancellationTokenSource> _pending = new();
 
         public OfferResponder(DispatchClient dispatchClient, ILogger<OfferResponder> logger)
@@ -30,6 +32,9 @@ namespace DriverSimulator.Offers.Services
                 // duplicate delivery
                 return;
             }
+
+            // fire and forget
+            _ = RespondLaterAsync(offer, cts);
         }
         public void OnWithdrawn(OfferWithdrawn withdrawn)
         {
@@ -57,7 +62,7 @@ namespace DriverSimulator.Offers.Services
                 // aritificial delay fefor decision, randomized
                 await Task.Delay(TimeSpan.FromSeconds(Random.Shared.Next(1, 11)), cts.Token);
 
-                // 65% accept, 20% decline
+                // 65% accept, 20% decline, timeout above
                 var accept = roll < 80;
 
                 var status = accept
