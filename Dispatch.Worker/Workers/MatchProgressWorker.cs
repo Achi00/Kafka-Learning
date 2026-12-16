@@ -35,7 +35,6 @@ namespace Dispatch.Worker.Workers
 
             while (await timer.WaitForNextTickAsync(stoppingToken))
             {
-                _logger.LogInformation("Running Match timeout worker");
                 try
                 {
                     await FailPastDeadlineAsync(stoppingToken);
