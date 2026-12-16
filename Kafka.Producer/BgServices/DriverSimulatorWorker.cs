@@ -1,6 +1,4 @@
 ﻿using Confluent.Kafka;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using RideHailing.Contracts.Setup;
 using System.Text.Json;
 
@@ -51,8 +49,9 @@ namespace DriverSimulator.BgServices
             };
 
             var result = await _producer.ProduceAsync(Topics.DriverLocations, message, ct);
-            _logger.LogInformation("{DriverId} -> p{Partition} o{Offset}",
-                location.DriverId, result.Partition.Value, result.Offset.Value);
+            // removed for other testings
+            //_logger.LogInformation("{DriverId} -> p{Partition} o{Offset}",
+            //    location.DriverId, result.Partition.Value, result.Offset.Value);
         }
 
         private (double Lat, double Lng) NextPosition(string driverId)

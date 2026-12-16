@@ -42,7 +42,8 @@ builder.Services.AddHttpClient("Dispatch", client =>
         ?? throw new InvalidOperationException("Services:Dispatch URL is not configured.");
 
     client.BaseAddress = new Uri(dispatchUrl);
-    client.Timeout = TimeSpan.FromSeconds(30);
+    // timeout shorter what offer expiration
+    client.Timeout = TimeSpan.FromSeconds(5);
 });
 
 var host = builder.Build();

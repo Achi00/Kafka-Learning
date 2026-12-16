@@ -1,5 +1,5 @@
 ﻿using Confluent.Kafka;
-using Microsoft.Extensions.Logging;
+using DriverSimulator.Offers.Services;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Dispatch;
@@ -12,6 +12,7 @@ namespace DriverSimulator.BgServices
     IOptions<KafkaOptions> kafkaOptions,
     IOptions<KafkaConsumerOptions> consumerOptions,
     DeadLetterPublisher deadLetters,
+    OfferResponder responder,
     ILogger<DriverOffersConsumer> logger)
     : KafkaConsumerService(kafkaOptions, consumerOptions, deadLetters, logger)
     {
@@ -34,6 +35,8 @@ namespace DriverSimulator.BgServices
                 case nameof(DriverOffered):
                     var offered = await DeserializeOrDeadLetterAsync<DriverOffered>(cr, _ => { }, ct);
                     if (offered is null) return;
+
+                    responder.OnOffered(offered);
                     Logger.LogInformation("{DriverId}: offered ride {RideId}, expires {ExpiresAt:HH:mm:ss}",
                         offered.DriverId, offered.RideId, offered.ExpiresAt);
                     break;
@@ -41,6 +44,8 @@ namespace DriverSimulator.BgServices
                 case nameof(OfferWithdrawn):
                     var withdrawn = await DeserializeOrDeadLetterAsync<OfferWithdrawn>(cr, _ => { }, ct);
                     if (withdrawn is null) return;
+
+                    responder.OnWithdrawn(withdrawn);
                     Logger.LogInformation("{DriverId}: offer for {RideId} withdrawn ({Reason})",
                         withdrawn.DriverId, withdrawn.RideId, withdrawn.Reason);
                     break;

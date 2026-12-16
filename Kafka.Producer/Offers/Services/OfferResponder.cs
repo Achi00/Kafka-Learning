@@ -1,7 +1,5 @@
-﻿using Confluent.Kafka;
-using DriverSimulator.Http;
+﻿using DriverSimulator.Http;
 using DriverSimulator.ResultTypes;
-using Microsoft.Extensions.Logging;
 using RideHailing.Contracts.Dispatch;
 using System.Collections.Concurrent;
 
@@ -69,7 +67,7 @@ namespace DriverSimulator.Offers.Services
                     ? await _dispatchClient.AcceptOfferAsync(offer.RideId, offer.DriverId, cts.Token)
                     : await _dispatchClient.DeclineOfferAsync(offer.RideId, offer.DriverId, cts.Token);
 
-                _logger.LogInformation("{DriverId}: {Action} ride {RideId} → {Status}",
+                _logger.LogInformation("{DriverId}: {Action} ride {RideId} -> {Status}",
                     offer.DriverId, accept ? "accepted" : "declined", offer.RideId, GetStatusMessage(status));
             }
             catch (OperationCanceledException)
