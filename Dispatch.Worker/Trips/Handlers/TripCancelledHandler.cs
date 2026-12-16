@@ -5,6 +5,7 @@ using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Setup;
 using RideHailing.Contracts.Trips;
 using System.Text.Json;

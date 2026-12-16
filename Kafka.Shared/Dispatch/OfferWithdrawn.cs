@@ -1,4 +1,4 @@
-﻿namespace Dispatch.Worker.RideMatches.Model
+﻿namespace RideHailing.Contracts.Dispatch
 {
     public sealed record OfferWithdrawn(Guid EventId, Guid RideId, string DriverId, string Reason, DateTimeOffset WithdrawnAt);
 }

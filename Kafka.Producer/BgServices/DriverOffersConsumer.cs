@@ -16,6 +16,7 @@ namespace DriverSimulator.BgServices
     : KafkaConsumerService(kafkaOptions, consumerOptions, deadLetters, logger)
     {
         protected override string SourceTopic => Topics.DriverOffers;
+        // start from latest incomeing messagec, dont need old ones
         protected override AutoOffsetReset OffsetReset => AutoOffsetReset.Latest;
 
         protected override async Task ProcessAsync(ConsumeResult<string, string> cr, CancellationToken ct)
@@ -27,6 +28,7 @@ namespace DriverSimulator.BgServices
                 return;
             }
 
+            // just logging no actions, no validations
             switch (messageType)
             {
                 case nameof(DriverOffered):
@@ -36,6 +38,12 @@ namespace DriverSimulator.BgServices
                         offered.DriverId, offered.RideId, offered.ExpiresAt);
                     break;
 
+                case nameof(OfferWithdrawn):
+                    var withdrawn = await DeserializeOrDeadLetterAsync<OfferWithdrawn>(cr, _ => { }, ct);
+                    if (withdrawn is null) return;
+                    Logger.LogInformation("{DriverId}: offer for {RideId} withdrawn ({Reason})",
+                        withdrawn.DriverId, withdrawn.RideId, withdrawn.Reason);
+                    break;
 
                 default:
                     Logger.LogDebug("Ignoring {MessageType}", messageType);
