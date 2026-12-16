@@ -13,10 +13,10 @@ namespace DriverSimulator.Http
             _httpClientFactory = httpClientFactory;
         }
 
-        public Task<OfferActionResult> AcceptOfferAsync(string rideId, string driverId, CancellationToken ct = default)
+        public Task<OfferActionResult> AcceptOfferAsync(Guid rideId, string driverId, CancellationToken ct = default)
          => SendOfferActionAsync($"offers/{rideId}/accept", driverId, ct);
 
-        public Task<OfferActionResult> DeclineOfferAsync(string rideId, string driverId, CancellationToken ct = default)
+        public Task<OfferActionResult> DeclineOfferAsync(Guid rideId, string driverId, CancellationToken ct = default)
             => SendOfferActionAsync($"offers/{rideId}/decline", driverId, ct);
 
         private async Task<OfferActionResult> SendOfferActionAsync(string url, string driverId, CancellationToken ct)
