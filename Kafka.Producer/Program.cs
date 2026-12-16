@@ -1,7 +1,5 @@
 ﻿using DriverSimulator.BgServices;
 using DriverSimulator.Offers.Services;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data;
 using RideHailing.BuildingBlocks.Data.Interfaces;
@@ -19,6 +17,11 @@ var connectionString =
 
 // producer's singleton services
 builder.Services.AddKafka();
+// kafka options
+builder.Services.AddOptions<KafkaConsumerOptions>()
+    .BindConfiguration(KafkaConsumerOptions.Section)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 // simulated bg worker
 builder.Services.AddHostedService<DriverSimulatorWorker>();
 // connection factory
@@ -42,12 +45,6 @@ builder.Services.AddHttpClient("Dispatch", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
-
-
 var host = builder.Build();
-
-var kafka = host.Services.GetRequiredService<IOptions<KafkaOptions>>().Value;
-
-await KafkaConfig.EnsureTopicAsync(kafka.BootstrapServers, Topics.DriverLocations, Topics.DriverLocationsPartitions);
 
 await host.RunAsync();

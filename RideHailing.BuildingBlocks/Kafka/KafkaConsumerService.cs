@@ -46,6 +46,12 @@ namespace RideHailing.BuildingBlocks.Kafka
 
         private void ConsumeLoop(CancellationToken ct)
         {
+            // validate if options provided fro group id
+            if (string.IsNullOrWhiteSpace(consumerOptions.Value.GroupId))
+            {
+                throw new InvalidOperationException($"{GetType().Name}: Kafka:Consumer:GroupId is not configured.");
+            }
+                
             var config = new ConsumerConfig
             {
                 BootstrapServers = kafkaOptions.Value.BootstrapServers,
