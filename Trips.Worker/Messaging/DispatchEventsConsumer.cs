@@ -2,8 +2,8 @@
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Validations;
+using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Setup;
-using RideHailing.Contracts.Trips;
 using System.ComponentModel.DataAnnotations;
 using Trips.Worker.Trips.Handlers.Interfaces;
 
@@ -30,20 +30,25 @@ namespace Trips.Worker.Messaging
 
             switch (messageType)
             {
-                case nameof(TripDriverAssigned):
-                    var assigned = await DeserializeOrDeadLetterAsync<TripDriverAssigned>(cr, e => e.Validate(), ct);
+                case nameof(DriverAssigned):
+                    var assigned = await DeserializeOrDeadLetterAsync<DriverAssigned>(cr, e => e.Validate(), ct);
                     if (assigned is null) return;
 
                     await using (var scope = scopeFactory.CreateAsyncScope())
-                        await scope.ServiceProvider.GetRequiredService<IEventHandler<TripDriverAssigned>>().HandleAsync(messageId, assigned, ct);
+                        await scope.ServiceProvider.GetRequiredService<IEventHandler<DriverAssigned>>().HandleAsync(messageId, assigned, ct);
                     break;
 
-                case nameof(TripMatchFailed):
-                    var failed = await DeserializeOrDeadLetterAsync<TripMatchFailed>(cr, e => e.Validate(), ct);
+                case nameof(MatchFailed):
+                    var failed = await DeserializeOrDeadLetterAsync<MatchFailed>(cr, e => e.Validate(), ct);
                     if (failed is null) return;
 
                     await using (var scope = scopeFactory.CreateAsyncScope())
-                        await scope.ServiceProvider.GetRequiredService<IEventHandler<TripMatchFailed>>().HandleAsync(messageId, failed, ct);
+                        await scope.ServiceProvider.GetRequiredService<IEventHandler<MatchFailed>>().HandleAsync(messageId, failed, ct);
+                    break;
+
+                default:
+                    Logger.LogDebug("Ignoring {MessageType} at p{Partition} o{Offset}",
+                        messageType, cr.Partition.Value, cr.Offset.Value);
                     break;
             }
         }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
 using RideHailing.Contracts.Trips;
@@ -52,7 +53,7 @@ namespace RideHailing.BuildingBlocks.Validations
                 throw new ValidationException($"Lng out of range: {e.Lng}");
         }
 
-        public static void Validate(this TripDriverAssigned e)
+        public static void Validate(this DriverAssigned e)
         {
             ArgumentNullException.ThrowIfNull(e);
             if (e.EventId == Guid.Empty)
@@ -61,10 +62,8 @@ namespace RideHailing.BuildingBlocks.Validations
                 throw new ValidationException("DriverId is empty");
             if (e.RideId == Guid.Empty)
                 throw new ValidationException("RideId is empty");
-            if (e.Version < 0)
-                throw new ValidationException("Version can't be negative value");
         }
-        public static void Validate(this TripMatchFailed e)
+        public static void Validate(this MatchFailed e)
         {
             ArgumentNullException.ThrowIfNull(e);
             if (e.EventId == Guid.Empty)
@@ -73,8 +72,6 @@ namespace RideHailing.BuildingBlocks.Validations
                 throw new ValidationException("Reason is empty");
             if (e.RideId == Guid.Empty)
                 throw new ValidationException("RideId is empty");
-            if (e.Version < 0)
-                throw new ValidationException("Version can't be negative value");
         }
         public static void Validate(this RideCancelled e)
         {
