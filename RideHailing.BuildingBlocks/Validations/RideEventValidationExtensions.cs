@@ -36,8 +36,8 @@ namespace RideHailing.BuildingBlocks.Validations
                 throw new ValidationException("EventId is empty");
             if (e.RideId == Guid.Empty)
                 throw new ValidationException("RideId is empty");
-            if (e.Version < 0)
-                throw new ValidationException("Version can not be negative value");
+            if (e.Version < 1)
+                throw new ValidationException("Version can not be zero or negative value");
         }
         public static void Validate(this DriverLocation e)
         {
