@@ -4,10 +4,13 @@ using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.BuildingBlocks.Outbox.Options;
+using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
 using Trips.Worker.Messaging;
 using Trips.Worker.Trips;
 using Trips.Worker.Trips.Handlers;
+using Trips.Worker.Trips.Handlers.Interfaces;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -33,8 +36,10 @@ builder.Services.AddScoped<InboxRepository>();
 builder.Services.AddScoped<OutboxRepository>();
 builder.Services.AddScoped<TripRepository>();
 // business reaction to the event
-builder.Services.AddScoped<RideRequestedHandler>();
-builder.Services.AddScoped<RideCancelledHandler>();
+builder.Services.AddScoped<IEventHandler<RideRequested>, RideRequestedHandler>();
+builder.Services.AddScoped<IEventHandler<RideCancelled>, RideCancelledHandler>();
+builder.Services.AddScoped<IEventHandler<DriverAssigned>, DriverAssignedHandler>();
+builder.Services.AddScoped<IEventHandler<MatchFailed>, MatchFailedHandler>();
 
 // dlq and ride event worker
 builder.Services.AddSingleton<DeadLetterPublisher>();
