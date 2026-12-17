@@ -6,7 +6,7 @@ using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Setup;
 using System.ComponentModel.DataAnnotations;
 
-namespace DriverSimulator.BgServices
+namespace DriverSimulator.Messaging
 {
     public sealed class DriverOffersConsumer(
     IOptions<KafkaOptions> kafkaOptions,

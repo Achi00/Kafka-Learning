@@ -52,6 +52,18 @@ namespace RideHailing.BuildingBlocks.Validations
                 throw new ValidationException($"Lng out of range: {e.Lng}");
         }
 
+        public static void Validate(this TripDriverAssigned e)
+        {
+            ArgumentNullException.ThrowIfNull(e);
+            if (e.EventId == Guid.Empty)
+                throw new ValidationException("EventId is empty");
+            if (string.IsNullOrWhiteSpace(e.DriverId))
+                throw new ValidationException("DriverId is empty");
+            if (e.RideId == Guid.Empty)
+                throw new ValidationException("RideId is empty");
+            if (e.Version < 0)
+                throw new ValidationException("Version can't be negative value");
+        }
         public static void Validate(this RideCancelled e)
         {
             ArgumentNullException.ThrowIfNull(e);

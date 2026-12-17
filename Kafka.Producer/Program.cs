@@ -1,5 +1,6 @@
 ﻿using DriverSimulator.BgServices;
 using DriverSimulator.Http;
+using DriverSimulator.Messaging;
 using DriverSimulator.Offers.Services;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data;
