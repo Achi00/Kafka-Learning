@@ -51,7 +51,7 @@ namespace Trips.Worker.Trips.Handlers
                 evt.RideId,
                 evt.Reason,
                 version.Value,
-                DateTimeOffset.UtcNow
+                evt.FailedAt
             );
 
             await _outboxRepository.AddAsync(new OutboxMessage
@@ -59,7 +59,7 @@ namespace Trips.Worker.Trips.Handlers
                 MessageId = failed.EventId,
                 Topic = Topics.TripEvents,
                 MessageKey = evt.RideId.ToString(),
-                Type = nameof(TripCancelled),
+                Type = nameof(TripMatchFailed),
                 Payload = JsonSerializer.Serialize(failed)
             });
 
