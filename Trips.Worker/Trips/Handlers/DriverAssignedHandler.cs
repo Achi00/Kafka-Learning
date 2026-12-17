@@ -2,7 +2,9 @@
 using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Dispatch;
-using RideHailing.Contracts.Rides;
+using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Trips;
+using System.Text.Json;
 using Trips.Worker.Trips.Handlers.Interfaces;
 
 namespace Trips.Worker.Trips.Handlers
@@ -46,6 +48,26 @@ namespace Trips.Worker.Trips.Handlers
                 await _unitOfWork.CommitAsync(ct);
                 return;
             }
+
+            var assigned = new TripDriverAssigned(
+                EventId: Guid.NewGuid(),
+                RideId: evt.RideId,
+                DriverId: evt.DriverId,
+                Version: version.Value,
+                AssignedAt: evt.UtcNow);
+
+            await _outboxRepository.AddAsync(new OutboxMessage
+            {
+                MessageId = assigned.EventId,
+                Topic = Topics.TripEvents,
+                MessageKey = evt.RideId.ToString(),
+                Type = nameof(TripDriverAssigned),
+                Payload = JsonSerializer.Serialize(assigned)
+            });
+
+            await _unitOfWork.CommitAsync(ct);
+
+            _logger.LogInformation("Trip {RideId} assigned to {DriverId}, version {Version}", evt.RideId, evt.DriverId, version.Value);
         }
     }
 }
