@@ -33,7 +33,7 @@ namespace Trips.Worker.Trips.Handlers
             _tripRepository = tripRepository;
             _logger = logger;
         }
-        private const string Consumer = "trip-service.ride-cancelled";
+        public static string Consumer => "trip-service.ride-cancelled";
 
         public async Task HandleAsync(Guid messageId, RideCancelled evt, CancellationToken ct)
         {

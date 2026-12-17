@@ -26,7 +26,7 @@ namespace Trips.Worker.Trips.Handlers
             _logger = logger;
         }
 
-        private const string Consumer = "trip-service.driver-assigned";
+        public static string Consumer => "trip-service.driver-assigned";
 
         public async Task HandleAsync(Guid messageId, DriverAssigned evt, CancellationToken ct)
         {

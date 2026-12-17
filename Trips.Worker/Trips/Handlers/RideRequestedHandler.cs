@@ -31,7 +31,7 @@ namespace Trips.Worker.Trips.Handlers
             _logger = logger;
         }
         // consumer name is per handler with "." seperator
-        private const string Consumer = "trip-service.ride-requested";
+        public static string Consumer => "trip-service.ride-requested";
 
         public async Task HandleAsync(Guid messageId, RideRequested evt, CancellationToken ct)
         {
