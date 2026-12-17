@@ -44,6 +44,7 @@ builder.Services.AddScoped<IEventHandler<MatchFailed>, MatchFailedHandler>();
 // dlq and ride event worker
 builder.Services.AddSingleton<DeadLetterPublisher>();
 builder.Services.AddHostedService<RideEventsConsumer>();
+builder.Services.AddHostedService<DispatchEventsConsumer>();
 builder.Services.AddHostedService<OutboxRelay>();
 
 var host = builder.Build();

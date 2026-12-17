@@ -64,6 +64,18 @@ namespace RideHailing.BuildingBlocks.Validations
             if (e.Version < 0)
                 throw new ValidationException("Version can't be negative value");
         }
+        public static void Validate(this TripMatchFailed e)
+        {
+            ArgumentNullException.ThrowIfNull(e);
+            if (e.EventId == Guid.Empty)
+                throw new ValidationException("EventId is empty");
+            if (string.IsNullOrWhiteSpace(e.Reason))
+                throw new ValidationException("Reason is empty");
+            if (e.RideId == Guid.Empty)
+                throw new ValidationException("RideId is empty");
+            if (e.Version < 0)
+                throw new ValidationException("Version can't be negative value");
+        }
         public static void Validate(this RideCancelled e)
         {
             ArgumentNullException.ThrowIfNull(e);
