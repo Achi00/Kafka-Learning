@@ -1,15 +1,71 @@
-﻿using RideHailing.Contracts.Dispatch;
+﻿using RideHailing.BuildingBlocks.Data.Interfaces;
+using RideHailing.BuildingBlocks.Inbox;
+using RideHailing.BuildingBlocks.Outbox;
+using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Trips;
+using System.Text.Json;
 using Trips.Worker.Trips.Handlers.Interfaces;
 
 namespace Trips.Worker.Trips.Handlers
 {
     public sealed class MatchFailedHandler : IEventHandler<MatchFailed>
     {
-        public static string Consumer { get; }
-
-        public Task HandleAsync(Guid messageId, MatchFailed evt, CancellationToken ct)
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly InboxRepository _inboxRepository;
+        private readonly OutboxRepository _outboxRepository;
+        private readonly TripRepository _tripRepository;
+        private readonly ILogger<MatchFailedHandler> _logger;
+        public MatchFailedHandler(IUnitOfWork unitOfWork, InboxRepository inboxRepository, OutboxRepository outboxRepository, TripRepository tripRepository, ILogger<MatchFailedHandler> logger)
         {
-            throw new NotImplementedException();
+            _unitOfWork = unitOfWork;
+            _inboxRepository = inboxRepository;
+            _outboxRepository = outboxRepository;
+            _tripRepository = tripRepository;
+            _logger = logger;
+        }
+        public static string Consumer => "trip-service.match-failed";
+
+        public async Task HandleAsync(Guid messageId, MatchFailed evt, CancellationToken ct)
+        {
+            await _unitOfWork.BeginAsync(ct);
+
+            if (!await _inboxRepository.TryAddAsync(new InboxMessage(messageId, Consumer)))
+            {
+                // duplicate
+                _logger.LogInformation("Duplicate {MessageId} for ride {RideId}, skipping", messageId, evt.RideId);
+                return;
+            }
+
+            var version = await _tripRepository.TryFailMatchingAsync(evt.RideId);
+
+            if (version is null)
+            {
+                _logger.LogInformation("Trip {RideId} not Failable (already failed), ignoring", evt.RideId);
+                await _unitOfWork.CommitAsync(ct);
+                return;
+            }
+
+            var failed = new TripMatchFailed(
+                Guid.NewGuid(),
+                evt.RideId,
+                evt.Reason,
+                version.Value,
+                DateTimeOffset.UtcNow
+            );
+
+            await _outboxRepository.AddAsync(new OutboxMessage
+            {
+                MessageId = failed.EventId,
+                Topic = Topics.TripEvents,
+                MessageKey = evt.RideId.ToString(),
+                Type = nameof(TripCancelled),
+                Payload = JsonSerializer.Serialize(failed)
+            });
+
+            await _unitOfWork.CommitAsync(ct);
+
+            _logger.LogInformation("Trip {RideId} match failed, version {Version}", evt.RideId, version.Value);
         }
     }
 }

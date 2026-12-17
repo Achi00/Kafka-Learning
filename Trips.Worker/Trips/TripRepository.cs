@@ -47,6 +47,14 @@ namespace Trips.Worker.Trips
                 OUTPUT inserted.Version
                 WHERE RideId = @RideId AND Status = '{nameof(TripStatus.AwaitingDriver)}'
                 """, new { RideId = rideId, DriverId = driverId }, _unitOfWork.Transaction);
-    }
 
+        // failse trip status if no driver was found
+        public Task<int?> TryFailMatchingAsync(Guid rideId) =>
+            _unitOfWork.Connection.QuerySingleOrDefaultAsync<int?>($"""
+                UPDATE dbo.Trips
+                SET Status = '{nameof(TripStatus.NoDriverFound)}', Version = Version + 1
+                OUTPUT inserted.Version
+                WHERE RideId = @RideId AND Status = '{nameof(TripStatus.AwaitingDriver)}'
+                """, new { RideId = rideId }, _unitOfWork.Transaction);
+    }
 }
