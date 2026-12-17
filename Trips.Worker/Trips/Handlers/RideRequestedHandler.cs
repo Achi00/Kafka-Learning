@@ -5,10 +5,11 @@ using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
 using RideHailing.Contracts.Trips;
 using System.Text.Json;
+using Trips.Worker.Trips.Handlers.Interfaces;
 
 namespace Trips.Worker.Trips.Handlers
 {
-    public sealed class RideRequestedHandler
+    public sealed class RideRequestedHandler : IEventHandler<RideRequested>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly InboxRepository _inboxRepository;

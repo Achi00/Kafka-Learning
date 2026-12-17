@@ -1,4 +1,4 @@
 ﻿namespace RideHailing.Contracts.Dispatch
 {
-    public sealed record DriverAssigned(Guid EventId, Guid rideId, string driverId, DateTimeOffset utcNow);
+    public sealed record DriverAssigned(Guid EventId, Guid RideId, string DriverId, DateTimeOffset UtcNow);
 }

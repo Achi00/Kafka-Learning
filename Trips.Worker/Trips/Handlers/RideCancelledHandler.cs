@@ -5,13 +5,14 @@ using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup;
 using RideHailing.Contracts.Trips;
 using System.Text.Json;
+using Trips.Worker.Trips.Handlers.Interfaces;
 
 namespace Trips.Worker.Trips.Handlers
 {
     // small orcestrator
     // inbox checks if it have seen this message, small state mcahing checks if this change (cancellation) is allowed right now
     // outbox message TripCancelled
-    public sealed class RideCancelledHandler
+    public sealed class RideCancelledHandler : IEventHandler<RideCancelled>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly InboxRepository _inboxRepository;
