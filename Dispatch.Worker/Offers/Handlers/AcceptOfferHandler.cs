@@ -18,15 +18,17 @@ namespace Dispatch.Worker.Offers.Handlers
 
         private readonly OutboxRepository _outboxRepository;
         private readonly OfferAttemptRepository _offerAttemptRepository;
+        private readonly TimeProvider _timeProvider;
         private readonly ILogger<AcceptOfferHandler> _logger;
 
-        public AcceptOfferHandler(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, OfferAttemptRepository offerAttemptRepository, ILogger<AcceptOfferHandler> logger)
+        public AcceptOfferHandler(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, OfferAttemptRepository offerAttemptRepository, ILogger<AcceptOfferHandler> logger, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;
             _outboxRepository = outboxRepository;
             _offerAttemptRepository = offerAttemptRepository;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
 
         public async Task<OfferResponseResult> HandleAsync(Guid rideId, AcceptOffer command, CancellationToken ct)
@@ -44,7 +46,7 @@ namespace Dispatch.Worker.Offers.Handlers
             // mark offer outcome as accepted
             await _offerAttemptRepository.SetOutcomeAsync(rideId, command.DriverId, OfferOutcome.Accepted);
 
-            var evt = new DriverAssigned(Guid.NewGuid(), rideId, command.DriverId, DateTimeOffset.UtcNow);
+            var evt = new DriverAssigned(Guid.NewGuid(), rideId, command.DriverId, _timeProvider.GetUtcNow());
 
             await _outboxRepository.AddAsync(new OutboxMessage
             {

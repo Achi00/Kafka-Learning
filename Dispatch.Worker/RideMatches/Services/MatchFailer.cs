@@ -16,14 +16,16 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly OutboxRepository _outboxRepository;
         private readonly DriverReservations _reservations;
         private readonly OfferAttemptRepository _offerAttemptRepository;
+        private readonly TimeProvider _timeProvider;
 
-        public MatchFailer(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, DriverReservations reservations, OfferAttemptRepository offerAttemptRepository)
+        public MatchFailer(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, DriverReservations reservations, OfferAttemptRepository offerAttemptRepository, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;
             _outboxRepository = outboxRepository;
             _reservations = reservations;
             _offerAttemptRepository = offerAttemptRepository;
+            _timeProvider = timeProvider;
         }
 
         public async Task FailAsync(Guid rideId, string reason, CancellationToken ct)
@@ -43,7 +45,7 @@ namespace Dispatch.Worker.RideMatches.Services
                 await _offerAttemptRepository.SetOutcomeAsync(rideId, ended.DriverId, OfferOutcome.Cancelled);
             }
 
-            var evt = new MatchFailed(Guid.NewGuid(), rideId, reason, DateTimeOffset.UtcNow);
+            var evt = new MatchFailed(Guid.NewGuid(), rideId, reason, _timeProvider.GetUtcNow());
             await _outboxRepository.AddAsync(new OutboxMessage
             {
                 MessageId = evt.EventId,

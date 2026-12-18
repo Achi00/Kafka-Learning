@@ -19,19 +19,22 @@ namespace Trips.Worker.Trips.Handlers
         private readonly OutboxRepository _outboxRepository;
         private readonly TripRepository _tripRepository;
         private readonly ILogger<RideCancelledHandler> _logger;
+        private readonly TimeProvider _timeProvider;
 
         public RideCancelledHandler(
-            IUnitOfWork unitOfWork, 
-            InboxRepository inboxRepository, 
-            OutboxRepository outboxRepository, 
-            TripRepository tripRepository, 
-            ILogger<RideCancelledHandler> logger)
+            IUnitOfWork unitOfWork,
+            InboxRepository inboxRepository,
+            OutboxRepository outboxRepository,
+            TripRepository tripRepository,
+            ILogger<RideCancelledHandler> logger,
+            TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;
             _outboxRepository = outboxRepository;
             _tripRepository = tripRepository;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
         public static string Consumer => "trip-service.ride-cancelled";
 
@@ -61,7 +64,7 @@ namespace Trips.Worker.Trips.Handlers
                 EventId: Guid.NewGuid(),
                 RideId: evt.RideId,
                 Version: version.Value,
-                CancelledAt: DateTimeOffset.UtcNow
+                CancelledAt: _timeProvider.GetUtcNow().UtcDateTime
             );
 
             await _outboxRepository.AddAsync(new OutboxMessage

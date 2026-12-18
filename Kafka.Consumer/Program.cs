@@ -1,5 +1,5 @@
-﻿using LocationService;
-using LocationService.Handlers;
+﻿using LocationService.Handlers;
+using LocationService.Messaging;
 using LocationService.Services;
 using LocationService.Storege;
 using LocationService.Workers;

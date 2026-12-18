@@ -10,6 +10,7 @@ namespace DriverSimulator.BgServices
         private readonly ILogger<DriverSimulatorWorker> _logger;
         // tracking driver initial locations and updating by N meters, not randomized
         private readonly Dictionary<string, (double Lat, double Lng)> _positions = new();
+        private readonly TimeProvider _timeProvider;
 
         private readonly Random _random = new();
 
@@ -17,10 +18,11 @@ namespace DriverSimulator.BgServices
         // 50 drivers
         private readonly string[] _driverIds = Enumerable.Range(1, DriverCount).Select(n => $"driver-{n}").ToArray();
 
-        public DriverSimulatorWorker(IProducer<string, string> producer, ILogger<DriverSimulatorWorker> logger)
+        public DriverSimulatorWorker(IProducer<string, string> producer, ILogger<DriverSimulatorWorker> logger, TimeProvider timeProvider)
         {
             _producer = producer;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
 
         // 50 messages per second, one per driver
@@ -33,7 +35,7 @@ namespace DriverSimulator.BgServices
                 foreach (var driverId in _driverIds)
                 {
                     var (lat, lng) = NextPosition(driverId);
-                    await SendAsync(new DriverLocation(Guid.NewGuid(), driverId, lat, lng, DateTimeOffset.UtcNow), ct);
+                    await SendAsync(new DriverLocation(Guid.NewGuid(), driverId, lat, lng, _timeProvider.GetUtcNow()), ct);
                 }
 
                 _logger.LogInformation("Sent {Count} driver locations", _driverIds.Length);

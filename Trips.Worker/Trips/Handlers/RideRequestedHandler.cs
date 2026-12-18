@@ -16,19 +16,22 @@ namespace Trips.Worker.Trips.Handlers
         private readonly OutboxRepository _outboxRepository;
         private readonly TripRepository _tripRepository;
         private readonly ILogger<RideRequestedHandler> _logger;
+        private readonly TimeProvider _timeProvider;
 
         public RideRequestedHandler(
             IUnitOfWork unitOfWork,
             InboxRepository inboxRepository,
-            OutboxRepository outboxRepository, 
+            OutboxRepository outboxRepository,
             TripRepository tripRepository,
-            ILogger<RideRequestedHandler> logger)
+            ILogger<RideRequestedHandler> logger,
+            TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;
             _outboxRepository = outboxRepository;
             _tripRepository = tripRepository;
             _logger = logger;
+            _timeProvider = timeProvider;
         }
         // consumer name is per handler with "." seperator
         public static string Consumer => "trip-service.ride-requested";
@@ -66,7 +69,7 @@ namespace Trips.Worker.Trips.Handlers
                 PickupLng: evt.PickupLng,
                 // version is counter for each trip, to track how many changes it has gone through, all starts as 1
                 Version: 1,
-                CreatedAt: DateTimeOffset.UtcNow
+                CreatedAt: _timeProvider.GetUtcNow()
             );
 
             // passing created trip event to outbox not ride event!!!

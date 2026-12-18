@@ -13,12 +13,14 @@ namespace Rides.Api.Rides.Handlers
         private readonly IUnitOfWork _unitOfWork;
         private readonly RideRepository _rideRepository;
         private readonly OutboxRepository _outboxRepository;
+        private readonly TimeProvider _timeProvider;
 
-        public CancelRideHandler(IUnitOfWork unitOfWork, RideRepository rideRepository, OutboxRepository outboxRepository)
+        public CancelRideHandler(IUnitOfWork unitOfWork, RideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider timeProvider)
         {
             _outboxRepository = outboxRepository;
             _rideRepository = rideRepository;
             _unitOfWork = unitOfWork;
+            _timeProvider = timeProvider;
         }
         public async Task<bool> HandleAsync(Guid rideId, CancelRide command, CancellationToken ct)
         {
@@ -29,7 +31,7 @@ namespace Rides.Api.Rides.Handlers
                 return false;
             }
 
-            var evt = new RideCancelled(Guid.NewGuid(), rideId, command.RiderId, DateTimeOffset.UtcNow);
+            var evt = new RideCancelled(Guid.NewGuid(), rideId, command.RiderId, _timeProvider.GetUtcNow());
 
             await _outboxRepository.AddAsync(new OutboxMessage
             {

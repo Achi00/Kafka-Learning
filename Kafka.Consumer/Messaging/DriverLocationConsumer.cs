@@ -5,7 +5,7 @@ using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.Contracts.Setup;
 using RideHailing.BuildingBlocks.Validations;
 
-namespace LocationService
+namespace LocationService.Messaging
 {
     public sealed class DriverLocationConsumer(
         IOptions<KafkaOptions> kafkaOptions,

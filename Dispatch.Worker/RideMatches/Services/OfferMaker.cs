@@ -24,6 +24,7 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly DriverReservations _reservations;
         private readonly MatchFailer _matchFailer;
         private readonly ILogger<OfferMaker> _logger;
+        private readonly TimeProvider _timeProvider;
 
         // hard set timeout of offer do driver
         private readonly TimeSpan OfferTimeout = TimeSpan.FromSeconds(15);
@@ -37,7 +38,8 @@ namespace Dispatch.Worker.RideMatches.Services
             MatchFailer matchFailer,
             OfferAttemptRepository offerAttemptRepository,
             ILogger<OfferMaker> logger,
-            DriverReservations reservations)
+            DriverReservations reservations,
+            TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;
@@ -49,6 +51,7 @@ namespace Dispatch.Worker.RideMatches.Services
             _db = _redis.GetDatabase();
             _logger = logger;
             _reservations = reservations;
+            _timeProvider = timeProvider;
         }
 
         public async Task MakeNextOfferAsync(Guid rideId,CancellationToken ct)
@@ -74,7 +77,7 @@ namespace Dispatch.Worker.RideMatches.Services
             }
 
             // check deadline
-            if (rideMatch.Deadline <= DateTime.UtcNow)
+            if (rideMatch.Deadline <= _timeProvider.GetUtcNow())
             {
                 // mask as failed
                 await _matchFailer.FailAsync(rideId, "Deadline passed", ct);
@@ -125,9 +128,8 @@ namespace Dispatch.Worker.RideMatches.Services
             }
 
             // from here exactly one driver
-            var now = DateTime.UtcNow;
-            var expiresAt = now.Add(OfferTimeout);
-
+            var now = _timeProvider.GetUtcNow();
+            var expiresAt = now.UtcDateTime.Add(OfferTimeout);
             // asure that no offer will go out of its deadline, doe to retries and search overhear
             if (expiresAt > rideMatch.Deadline)
             {
@@ -154,7 +156,7 @@ namespace Dispatch.Worker.RideMatches.Services
                     DriverId = reservedDriverId,
                     RideId = rideId,
                     ExpiresAt = expiresAt,
-                    OfferedAt = now,
+                    OfferedAt = now.UtcDateTime,
                 });
 
                 // offering drive event

@@ -21,6 +21,7 @@ namespace Dispatch.Worker.Trips.Handlers
         private readonly OfferAttemptRepository _offerAttemptsRepository;
         private readonly DriverReservations _reservations;
         private readonly ILogger<TripCancelledHandler> _logger;
+        private readonly TimeProvider _timeProvider;
 
         public TripCancelledHandler(
             IUnitOfWork unitOfWork,
@@ -29,7 +30,8 @@ namespace Dispatch.Worker.Trips.Handlers
             ILogger<TripCancelledHandler> logger,
             OfferAttemptRepository offerAttemptsRepository,
             OutboxRepository outboxRepository,
-            DriverReservations reservations)
+            DriverReservations reservations,
+            TimeProvider timeProvider)
         {
             _inboxRepository = inboxRepository;
             _unitOfWork = unitOfWork;
@@ -38,6 +40,7 @@ namespace Dispatch.Worker.Trips.Handlers
             _offerAttemptsRepository = offerAttemptsRepository;
             _outboxRepository = outboxRepository;
             _reservations = reservations;
+            _timeProvider = timeProvider;
         }
 
         private const string Consumer = "dispatch-service.trip-cancelled";
@@ -71,14 +74,14 @@ namespace Dispatch.Worker.Trips.Handlers
                         await _offerAttemptsRepository.SetOutcomeAsync(cancelled.RideId, cancelled.DriverId!, OfferOutcome.Cancelled);
                         await AddDriverEventAsync(cancelled.DriverId!, new OfferWithdrawn(
                             EventId: Guid.NewGuid(), RideId: cancelled.RideId, DriverId: cancelled.DriverId!,
-                            Reason: "Ride cancelled", WithdrawnAt: DateTimeOffset.UtcNow));
+                            Reason: "Ride cancelled", WithdrawnAt: _timeProvider.GetUtcNow()));
                         break;
 
                     case RideMatchStatus.Matched:
                         // driver had accepted and is on the way, attempt stays Accepted, publish to outbox
                         await AddDriverEventAsync(cancelled.DriverId!, new DriverUnassigned(
                             EventId: Guid.NewGuid(), RideId: cancelled.RideId, DriverId: cancelled.DriverId!,
-                            Reason: "Ride cancelled", UnassignedAt: DateTimeOffset.UtcNow));
+                            Reason: "Ride cancelled", UnassignedAt: _timeProvider.GetUtcNow()));
                         break;
 
                     // or still searching, no driver involved
