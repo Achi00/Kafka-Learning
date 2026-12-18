@@ -1,5 +1,6 @@
 ﻿using Dispatch.Worker.Reservations;
 using Dispatch.Worker.RideMatches.Enums;
+using Dispatch.Worker.RideMatches.Locations;
 using Dispatch.Worker.RideMatches.Model;
 using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
@@ -17,7 +18,8 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly RideMatchRepository _rideMatchRepository;
         private readonly OfferAttemptRepository _offerAttemptRepository;
-        private readonly DriverLocator.DriverLocatorClient _driverLocatorClient;
+        // local interface instead of gprc generated type
+        private readonly IDriverLocator _driverLocatorClient;
         private readonly OutboxRepository _outboxRepository;
         private readonly DriverReservations _reservations;
         private readonly MatchFailer _matchFailer;
@@ -30,7 +32,7 @@ namespace Dispatch.Worker.RideMatches.Services
         public OfferMaker(
             IUnitOfWork unitOfWork,
             RideMatchRepository rideMatchRepository,
-            DriverLocator.DriverLocatorClient driverLocatorClient,
+            IDriverLocator driverLocatorClient,
             IConnectionMultiplexer redis,
             OutboxRepository outboxRepository,
             MatchFailer matchFailer,
@@ -90,10 +92,10 @@ namespace Dispatch.Worker.RideMatches.Services
 
             var triedDriverIds = await _offerAttemptRepository.GetTriedDriverIdsAsync(rideId);
             // call FindNearbyDrivers
-            var response = await _driverLocatorClient.FindNearbyDriversAsync(request, deadline: DateTime.UtcNow.AddSeconds(2), cancellationToken: ct);
+            var nearby = await _driverLocatorClient.FindNearbyAsync(rideMatch.PickupLat, rideMatch.PickupLng, 3, 10, ct);
 
             // already sorted nearest-first; drop drivers this ride was offered to before
-            var candidates = response.Drivers.Where(d => !triedDriverIds.Contains(d.DriverId));
+            var candidates = nearby.Where(d => !triedDriverIds.Contains(d.DriverId));
 
             string? reservedDriverId = null;
 
@@ -119,7 +121,7 @@ namespace Dispatch.Worker.RideMatches.Services
             if (reservedDriverId is null)
             {
                 await _matchFailer.FailAsync(rideId, "Nobody Free", ct);
-                _logger.LogInformation("Ride {RideId}: no untried free driver among {Count} nearby, staying Searching", rideId, response.Drivers.Count);
+                _logger.LogInformation("Ride {RideId}: no untried free driver among {Count} nearby, staying Searching", rideId, nearby.Count);
                 return;
             }
 

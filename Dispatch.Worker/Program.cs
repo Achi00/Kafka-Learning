@@ -3,6 +3,8 @@ using Dispatch.Worker.Messaging;
 using Dispatch.Worker.Offers.Endpoints;
 using Dispatch.Worker.Offers.Handlers;
 using Dispatch.Worker.Reservations;
+using Dispatch.Worker.RideMatches.Infrastructure.Locations;
+using Dispatch.Worker.RideMatches.Locations;
 using Dispatch.Worker.RideMatches.Repositories;
 using Dispatch.Worker.RideMatches.Services;
 using Dispatch.Worker.Trips.Handlers;
@@ -36,6 +38,9 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(
         builder.Configuration["Redis:ConnectionString"]!
     )
 );
+
+// grpc client
+builder.Services.AddSingleton<IDriverLocator, GrpcDriverLocator>();
 
 // kafka setup and options
 builder.Services.AddKafka();
