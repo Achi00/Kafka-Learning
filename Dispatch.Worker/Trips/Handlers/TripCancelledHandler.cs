@@ -1,6 +1,5 @@
 ﻿using Dispatch.Worker.Reservations;
 using Dispatch.Worker.RideMatches.Enums;
-using Dispatch.Worker.RideMatches.Model;
 using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Inbox;
@@ -41,6 +40,7 @@ namespace Dispatch.Worker.Trips.Handlers
         }
 
         private const string Consumer = "dispatch-service.trip-cancelled";
+        // handles driver status Offered and Matched differently, cause both have different valies in db and redis, needed to correcly update state and clear reservation
         public async Task HandleAsync(Guid messageId, TripCancelled evt, CancellationToken ct)
         {
             await _unitOfWork.BeginAsync(ct);
@@ -63,32 +63,54 @@ namespace Dispatch.Worker.Trips.Handlers
 
             if (cancelled.DriverId is not null)
             {
-                await _offerAttemptsRepository.SetOutcomeAsync(cancelled.RideId, cancelled.DriverId, OfferOutcome.Cancelled);
-
-                // withdraw offer after cancellation
-                var withdrawn = new OfferWithdrawn(Guid.NewGuid(), cancelled.RideId, cancelled.DriverId, "Ride cancelled", DateTimeOffset.UtcNow);
-
-                await _outboxRepository.AddAsync(new OutboxMessage
+                switch (cancelled.PreviousStatus)
                 {
-                    MessageId = withdrawn.EventId,
-                    Topic = Topics.DriverOffers,
-                    MessageKey = cancelled.DriverId,
-                    Type = nameof(OfferWithdrawn),
-                    Payload = JsonSerializer.Serialize(withdrawn)
-                });
+                    case RideMatchStatus.Offered:
+                        // driver was being asked, set outcome and publish to outbox
+                        await _offerAttemptsRepository.SetOutcomeAsync(cancelled.RideId, cancelled.DriverId!, OfferOutcome.Cancelled);
+                        await AddDriverEventAsync(cancelled.DriverId!, new OfferWithdrawn(
+                            EventId: Guid.NewGuid(), RideId: cancelled.RideId, DriverId: cancelled.DriverId!,
+                            Reason: "Ride cancelled", WithdrawnAt: DateTimeOffset.UtcNow));
+                        break;
+
+                    case RideMatchStatus.Matched:
+                        // driver had accepted and is on the way, attempt stays Accepted, publish to outbox
+                        await AddDriverEventAsync(cancelled.DriverId!, new DriverUnassigned(
+                            EventId: Guid.NewGuid(), RideId: cancelled.RideId, DriverId: cancelled.DriverId!,
+                            Reason: "Ride cancelled", UnassignedAt: DateTimeOffset.UtcNow));
+                        break;
+
+                    // or still searching, no driver involved
+                }
             }
 
 
             await _unitOfWork.CommitAsync(ct);
 
-            // release reservetion from redis
-            if (cancelled.DriverId is not null)
+            // release reservetion from redis based on incoming event, busy or reservation
+            switch (cancelled.PreviousStatus)
             {
-                await _reservations.ReleaseAsync(cancelled.DriverId, cancelled.RideId);
-                await _reservations.ClearBusyAsync(cancelled.DriverId, cancelled.RideId);
+                case RideMatchStatus.Offered:
+                    await _reservations.ReleaseAsync(cancelled.DriverId!, cancelled.RideId);
+                    break;
+                case RideMatchStatus.Matched:
+                    await _reservations.ClearBusyAsync(cancelled.DriverId!, cancelled.RideId);
+                    break;
             }
 
-            _logger.LogInformation("Matching cancelled for ride {RideId}, trip version {Version}", evt.RideId, evt.Version);
+            _logger.LogInformation("Matching cancelled for ride {RideId} (was {PreviousStatus}), driver {DriverId}",
+                evt.RideId, cancelled.PreviousStatus, cancelled.DriverId ?? "none");
         }
+
+        // simply adds outbox message, gets 2 event types: OfferWithdrawn and DriverUnassigned
+        private Task AddDriverEventAsync<T>(string driverId, T evt) where T : notnull =>
+            _outboxRepository.AddAsync(new OutboxMessage
+            {
+                MessageId = (Guid)typeof(T).GetProperty("EventId")!.GetValue(evt)!,
+                Topic = Topics.DriverOffers,
+                MessageKey = driverId,
+                Type = typeof(T).Name,
+                Payload = JsonSerializer.Serialize(evt)
+            });
     }
 }
