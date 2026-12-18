@@ -36,7 +36,7 @@ namespace Trips.Worker.Trips
                 UPDATE dbo.Trips
                 SET Status = 'Cancelled', Version = Version + 1
                 OUTPUT inserted.Version
-                WHERE RideId = @RideId AND Status = 'AwaitingDriver'
+                WHERE RideId = @RideId AND Status IN ('AwaitingDriver', 'DriverAssigned')
                 """, new { RideId = rideId }, _unitOfWork.Transaction);
 
         // try assign driver to drip, when message was sent from dispatch
