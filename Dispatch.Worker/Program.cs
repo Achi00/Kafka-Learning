@@ -52,9 +52,9 @@ builder.Services.AddSingleton<DeadLetterPublisher>();
 builder.Services.AddHostedService<OutboxRelay>();
 
 // channel
-builder.Services.AddSingleton<OfferSignal>();
+builder.Services.AddSingleton<IOfferSignal, OfferSignal>();
 // redis driver reservation
-builder.Services.AddSingleton<DriverReservations>();
+builder.Services.AddSingleton<IDriverReservations, DriverReservations>();
 
 builder.Services.AddScoped<TripCreatedHandler>();
 builder.Services.AddScoped<TripCancelledHandler>();

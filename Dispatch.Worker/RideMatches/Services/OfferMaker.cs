@@ -19,7 +19,6 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly OfferAttemptRepository _offerAttemptRepository;
         private readonly DriverLocator.DriverLocatorClient _driverLocatorClient;
         private readonly IConnectionMultiplexer _redis;
-        private readonly IDatabase _db;
         private readonly OutboxRepository _outboxRepository;
         private readonly DriverReservations _reservations;
         private readonly MatchFailer _matchFailer;
@@ -48,7 +47,6 @@ namespace Dispatch.Worker.RideMatches.Services
             _outboxRepository = outboxRepository;
             _matchFailer = matchFailer;
             _offerAttemptRepository = offerAttemptRepository;
-            _db = _redis.GetDatabase();
             _logger = logger;
             _reservations = reservations;
             _timeProvider = timeProvider;

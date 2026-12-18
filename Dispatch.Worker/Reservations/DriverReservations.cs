@@ -4,7 +4,7 @@ using StackExchange.Redis;
 namespace Dispatch.Worker.Reservations
 {
     // controls reservation of driver in redis based on TTL in seconds
-    public sealed class DriverReservations
+    public sealed class DriverReservations : IDriverReservations
     {
         private readonly IDatabase _db;
         private readonly ILogger<DriverReservations> _logger;
