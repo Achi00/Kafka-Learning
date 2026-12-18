@@ -52,11 +52,11 @@ namespace DriverSimulator.Offers.Services
                 var roll = Random.Shared.Next(100);
 
                 // TESTING, after back to 15% again
-                if (roll < 100)
+                if (roll < 0)
                 {
                     // 15% ignore, triggers timeout
 
-                    // TESTING 100% ignore
+                    // TESTING 0% ignore
                     return;
                 }
 
@@ -64,7 +64,8 @@ namespace DriverSimulator.Offers.Services
                 await Task.Delay(TimeSpan.FromSeconds(Random.Shared.Next(1, 11)), cts.Token);
 
                 // 65% accept, 20% decline, timeout above
-                var accept = roll < 80;
+                // TESTING accept, after return it to 80%
+                var accept = roll < 100;
 
                 var status = accept
                     ? await _dispatchClient.AcceptOfferAsync(offer.RideId, offer.DriverId, cts.Token)

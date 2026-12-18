@@ -85,6 +85,7 @@ namespace Dispatch.Worker.Trips.Handlers
             if (cancelled.DriverId is not null)
             {
                 await _reservations.ReleaseAsync(cancelled.DriverId, cancelled.RideId);
+                await _reservations.ClearBusyAsync(cancelled.DriverId, cancelled.RideId);
             }
 
             _logger.LogInformation("Matching cancelled for ride {RideId}, trip version {Version}", evt.RideId, evt.Version);
