@@ -54,7 +54,7 @@ namespace Trips.Worker.Trips.Handlers
                 RideId: evt.RideId,
                 DriverId: evt.DriverId,
                 Version: version.Value,
-                AssignedAt: evt.UtcNow);
+                AssignedAt: evt.AssignedAt);
 
             await _outboxRepository.AddAsync(new OutboxMessage
             {

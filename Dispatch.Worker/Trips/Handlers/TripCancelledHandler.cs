@@ -104,6 +104,7 @@ namespace Dispatch.Worker.Trips.Handlers
         }
 
         // simply adds outbox message, gets 2 event types: OfferWithdrawn and DriverUnassigned
+        // MessageKey is driverId because it is processed per driver not rideId in driver-offers
         private Task AddDriverEventAsync<T>(string driverId, T evt) where T : IEvent =>
             _outboxRepository.AddAsync(new OutboxMessage
             {
