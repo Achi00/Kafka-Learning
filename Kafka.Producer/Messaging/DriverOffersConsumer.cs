@@ -49,6 +49,12 @@ namespace DriverSimulator.Messaging
                     Logger.LogInformation("{DriverId}: offer for {RideId} withdrawn ({Reason})",
                         withdrawn.DriverId, withdrawn.RideId, withdrawn.Reason);
                     break;
+                case nameof(DriverUnassigned):
+                    var unassigned = await DeserializeOrDeadLetterAsync<DriverUnassigned>(cr, _ => { }, ct);
+                    if (unassigned is null) return;
+
+                    Logger.LogInformation("{DriverId}: unassigned from ride: {RideId}", unassigned.DriverId, unassigned.RideId);
+                    break;
 
                 default:
                     Logger.LogDebug("Ignoring {MessageType}", messageType);

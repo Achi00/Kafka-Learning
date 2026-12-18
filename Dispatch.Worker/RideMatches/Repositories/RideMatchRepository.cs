@@ -38,7 +38,7 @@ namespace Dispatch.Worker.RideMatches.Repositories
                 SET Status = '{nameof(RideMatchStatus.Cancelled)}', CurrentDriverId = NULL, OfferExpiresAt = NULL, TripVersion = @Version, UpdatedAt = SYSUTCDATETIME()
                 OUTPUT inserted.RideId, deleted.CurrentDriverId AS DriverId
                 WHERE RideId = @RideId
-                  AND Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}')
+                  AND Status IN ('{nameof(RideMatchStatus.Searching)}', '{nameof(RideMatchStatus.Offered)}', '{nameof(RideMatchStatus.Matched)}')
                   AND TripVersion < @Version
                 """;
 
