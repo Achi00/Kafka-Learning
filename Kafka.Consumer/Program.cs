@@ -5,7 +5,7 @@ using LocationService.Storege;
 using LocationService.Workers;
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Kafka;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);

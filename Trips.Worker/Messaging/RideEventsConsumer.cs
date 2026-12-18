@@ -3,7 +3,7 @@ using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Validations;
 using RideHailing.Contracts.Rides;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Kafka;
 using System.ComponentModel.DataAnnotations;
 using Trips.Worker.Trips.Handlers.Interfaces;
 

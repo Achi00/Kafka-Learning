@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Rides;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Driver;
 using RideHailing.Contracts.Trips;
 using System.ComponentModel.DataAnnotations;
 

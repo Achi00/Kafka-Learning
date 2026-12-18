@@ -2,12 +2,11 @@
 using DriverSimulator.Http;
 using DriverSimulator.Messaging;
 using DriverSimulator.Offers.Services;
-using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Outbox;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Kafka;
 
 var builder = Host.CreateApplicationBuilder(args);
 

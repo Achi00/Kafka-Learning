@@ -1,5 +1,6 @@
 ﻿using Confluent.Kafka;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Driver;
+using RideHailing.Contracts.Setup.Kafka;
 using System.Text.Json;
 
 namespace DriverSimulator.BgServices

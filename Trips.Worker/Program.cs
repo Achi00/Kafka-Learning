@@ -6,7 +6,7 @@ using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.BuildingBlocks.Outbox.Options;
 using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Rides;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Kafka;
 using Trips.Worker.Messaging;
 using Trips.Worker.Trips;
 using Trips.Worker.Trips.Handlers;

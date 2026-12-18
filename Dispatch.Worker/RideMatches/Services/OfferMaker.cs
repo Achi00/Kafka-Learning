@@ -6,7 +6,7 @@ using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Dispatch;
 using RideHailing.Contracts.Locations;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Kafka;
 using StackExchange.Redis;
 using System.Text.Json;
 
@@ -18,7 +18,6 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly RideMatchRepository _rideMatchRepository;
         private readonly OfferAttemptRepository _offerAttemptRepository;
         private readonly DriverLocator.DriverLocatorClient _driverLocatorClient;
-        private readonly IConnectionMultiplexer _redis;
         private readonly OutboxRepository _outboxRepository;
         private readonly DriverReservations _reservations;
         private readonly MatchFailer _matchFailer;
@@ -43,7 +42,6 @@ namespace Dispatch.Worker.RideMatches.Services
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;
             _driverLocatorClient = driverLocatorClient;
-            _redis = redis;
             _outboxRepository = outboxRepository;
             _matchFailer = matchFailer;
             _offerAttemptRepository = offerAttemptRepository;

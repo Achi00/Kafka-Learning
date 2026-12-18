@@ -14,7 +14,7 @@ using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.BuildingBlocks.Outbox.Options;
 using RideHailing.Contracts.Locations;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Kafka;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);

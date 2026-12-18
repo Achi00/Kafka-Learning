@@ -2,7 +2,7 @@ using RideHailing.BuildingBlocks.Data;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.BuildingBlocks.Outbox.Options;
-using RideHailing.Contracts.Setup;
+using RideHailing.Contracts.Setup.Kafka;
 using Rides.Api.Rides.Endpoints;
 using Rides.Api.Rides.Handlers;
 using Rides.Api.Rides.Repositories;
