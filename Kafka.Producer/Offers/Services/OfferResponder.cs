@@ -51,9 +51,12 @@ namespace DriverSimulator.Offers.Services
             {
                 var roll = Random.Shared.Next(100);
 
-                if (roll < 15)
+                // TESTING, after back to 15% again
+                if (roll < 100)
                 {
                     // 15% ignore, triggers timeout
+
+                    // TESTING 100% ignore
                     return;
                 }
 
