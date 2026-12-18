@@ -5,6 +5,7 @@ using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Dispatch.Interfaces;
 using RideHailing.Contracts.Setup;
 using RideHailing.Contracts.Trips;
 using System.Text.Json;
@@ -103,10 +104,10 @@ namespace Dispatch.Worker.Trips.Handlers
         }
 
         // simply adds outbox message, gets 2 event types: OfferWithdrawn and DriverUnassigned
-        private Task AddDriverEventAsync<T>(string driverId, T evt) where T : notnull =>
+        private Task AddDriverEventAsync<T>(string driverId, T evt) where T : IEvent =>
             _outboxRepository.AddAsync(new OutboxMessage
             {
-                MessageId = (Guid)typeof(T).GetProperty("EventId")!.GetValue(evt)!,
+                MessageId = evt.EventId,
                 Topic = Topics.DriverOffers,
                 MessageKey = driverId,
                 Type = typeof(T).Name,
