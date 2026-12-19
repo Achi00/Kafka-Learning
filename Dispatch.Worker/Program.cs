@@ -15,6 +15,7 @@ using RideHailing.BuildingBlocks.Inbox;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.BuildingBlocks.Outbox.Options;
+using RideHailing.Contracts.Dispatch.Options;
 using RideHailing.Contracts.Locations;
 using RideHailing.Contracts.Setup.Kafka;
 using StackExchange.Redis;
@@ -48,6 +49,11 @@ builder.Services.AddOptions<KafkaConsumerOptions>()
     .BindConfiguration(KafkaConsumerOptions.Section)
     .ValidateDataAnnotations()
     .ValidateOnStart();
+
+// dispatch options
+builder.Services
+    .AddOptions<DispatchOptions>()
+    .Bind(builder.Configuration.GetSection(DispatchOptions.Section));
 
 builder.Services.Configure<OutboxRelayOptions>(o =>
     o.Topics.Add(new TopicDefinition(Topics.DispatchEvents, Topics.DispatchEventsPartitions)));
