@@ -17,7 +17,7 @@ namespace Trips.Worker.Trips.Handlers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IInboxRepository _inboxRepository;
         private readonly OutboxRepository _outboxRepository;
-        private readonly TripRepository _tripRepository;
+        private readonly ITripRepository _tripRepository;
         private readonly ILogger<RideCancelledHandler> _logger;
         private readonly TimeProvider _timeProvider;
 
@@ -25,7 +25,7 @@ namespace Trips.Worker.Trips.Handlers
             IUnitOfWork unitOfWork,
             IInboxRepository inboxRepository,
             OutboxRepository outboxRepository,
-            TripRepository tripRepository,
+            ITripRepository tripRepository,
             ILogger<RideCancelledHandler> logger,
             TimeProvider timeProvider)
         {

@@ -3,7 +3,7 @@ using RideHailing.BuildingBlocks.Data.Interfaces;
 
 namespace Trips.Worker.Trips
 {
-    public sealed class TripRepository
+    public sealed class TripRepository : ITripRepository
     {
         private readonly IUnitOfWork _unitOfWork;
 
