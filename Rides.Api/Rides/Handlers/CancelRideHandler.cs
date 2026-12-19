@@ -11,11 +11,11 @@ namespace Rides.Api.Rides.Handlers
     public class CancelRideHandler
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly RideRepository _rideRepository;
+        private readonly IRideRepository _rideRepository;
         private readonly OutboxRepository _outboxRepository;
         private readonly TimeProvider _timeProvider;
 
-        public CancelRideHandler(IUnitOfWork unitOfWork, RideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider timeProvider)
+        public CancelRideHandler(IUnitOfWork unitOfWork, IRideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider timeProvider)
         {
             _outboxRepository = outboxRepository;
             _rideRepository = rideRepository;

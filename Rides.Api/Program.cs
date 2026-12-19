@@ -23,7 +23,7 @@ var connectionString = builder.Configuration.GetConnectionString("RideServiceDb"
 builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(connectionString));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-builder.Services.AddScoped<RideRepository>();
+builder.Services.AddScoped<IRideRepository, RideRepository>();
 builder.Services.AddScoped<OutboxRepository>();
 builder.Services.AddScoped<RequestRideHandler>();
 builder.Services.AddScoped<CancelRideHandler>();

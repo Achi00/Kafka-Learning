@@ -14,7 +14,7 @@ namespace Rides.Api.Rides.Handlers
     public sealed class RequestRideHandler
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly RideRepository _rideRepository;
+        private readonly IRideRepository _rideRepository;
         private readonly OutboxRepository _outboxRepository;
         private readonly TimeProvider _timeProvider;
 
@@ -22,7 +22,7 @@ namespace Rides.Api.Rides.Handlers
         // less than 1MB, safe margin for overhead
         const int MaxSizeInBytes = 900 * 1024;
 
-        public RequestRideHandler(IUnitOfWork unitOfWork, RideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider timeProvider)
+        public RequestRideHandler(IUnitOfWork unitOfWork, IRideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider timeProvider)
         {
             _outboxRepository = outboxRepository;
             _rideRepository = rideRepository;
