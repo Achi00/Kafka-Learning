@@ -1,6 +1,7 @@
 ﻿using DriverSimulator.Http;
 using DriverSimulator.ResultTypes;
-using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Dispatch.Drivers;
+using RideHailing.Contracts.Dispatch.Offers;
 using System.Collections.Concurrent;
 
 namespace DriverSimulator.Offers.Services

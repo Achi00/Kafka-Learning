@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
-using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Dispatch.Drivers;
+using RideHailing.Contracts.Dispatch.Offers;
 using RideHailing.Contracts.Rides;
 using RideHailing.Contracts.Setup.Driver;
 using RideHailing.Contracts.Trips;

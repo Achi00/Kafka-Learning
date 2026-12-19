@@ -5,7 +5,7 @@ using Dispatch.Worker.RideMatches.Model;
 using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
-using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Dispatch.Drivers;
 using RideHailing.Contracts.Locations;
 using RideHailing.Contracts.Setup.Kafka;
 using StackExchange.Redis;

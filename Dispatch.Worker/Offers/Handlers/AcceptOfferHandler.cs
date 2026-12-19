@@ -4,7 +4,7 @@ using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Repositories;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
-using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Dispatch.Drivers;
 using RideHailing.Contracts.Setup.Kafka;
 using System.Text.Json;
 

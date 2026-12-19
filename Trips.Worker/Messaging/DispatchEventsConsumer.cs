@@ -2,7 +2,8 @@
 using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Kafka;
 using RideHailing.BuildingBlocks.Validations;
-using RideHailing.Contracts.Dispatch;
+using RideHailing.Contracts.Dispatch.Drivers;
+using RideHailing.Contracts.Dispatch.Offers;
 using RideHailing.Contracts.Setup.Kafka;
 using System.ComponentModel.DataAnnotations;
 using Trips.Worker.Trips.Handlers.Interfaces;
