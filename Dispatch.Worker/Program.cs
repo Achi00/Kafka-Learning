@@ -53,7 +53,9 @@ builder.Services.AddOptions<KafkaConsumerOptions>()
 // dispatch options
 builder.Services
     .AddOptions<DispatchOptions>()
-    .Bind(builder.Configuration.GetSection(DispatchOptions.Section));
+    .BindConfiguration(DispatchOptions.Section)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 builder.Services.Configure<OutboxRelayOptions>(o =>
     o.Topics.Add(new TopicDefinition(Topics.DispatchEvents, Topics.DispatchEventsPartitions)));
