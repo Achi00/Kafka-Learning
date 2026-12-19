@@ -19,6 +19,9 @@ builder.Services.AddOptions<KafkaConsumerOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+// time
+builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddSingleton<IDriverLocationStore, RedisDriverLocationStore>();
 builder.Services.AddScoped<IDriverLocationHandler, DriverLocationHandler>();
 builder.Services.AddSingleton<DeadLetterPublisher>();

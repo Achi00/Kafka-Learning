@@ -19,10 +19,10 @@ namespace Dispatch.Worker.Offers.Handlers
         private readonly RideMatchRepository _rideMatchRepository;
         private readonly OutboxRepository _outboxRepository;
         private readonly OfferAttemptRepository _offerAttemptRepository;
-        private readonly DriverReservations _driverReservations;
-        private readonly OfferSignal _offerSignal;
+        private readonly IDriverReservations _driverReservations;
+        private readonly IOfferSignal _offerSignal;
         private readonly ILogger<DeclineOfferHandler> _logger;
-        public DeclineOfferHandler(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, OfferAttemptRepository offerAttemptRepository, ILogger<DeclineOfferHandler> logger, DriverReservations driverReservations, OfferSignal offerSignal)
+        public DeclineOfferHandler(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, OfferAttemptRepository offerAttemptRepository, ILogger<DeclineOfferHandler> logger, IDriverReservations driverReservations, IOfferSignal offerSignal)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;

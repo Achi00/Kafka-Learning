@@ -14,14 +14,14 @@ namespace Dispatch.Worker.Workers
     {
         private readonly IDbConnectionFactory _connectionFactory;
         private readonly IServiceScopeFactory _scopeFactory;
-        private readonly OfferSignal _offerSignal;
+        private readonly IOfferSignal _offerSignal;
         private readonly ILogger<MatchProgressWorker> _logger;
 
         public MatchProgressWorker(
             IDbConnectionFactory connectionFactory,
             IServiceScopeFactory scopeFactory,
             ILogger<MatchProgressWorker> logger,
-            OfferSignal offerSignal)
+            IOfferSignal offerSignal)
         {
             _connectionFactory = connectionFactory;
             _scopeFactory = scopeFactory;

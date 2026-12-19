@@ -21,7 +21,7 @@ namespace Dispatch.Worker.RideMatches.Services
         // local interface instead of gprc generated type
         private readonly IDriverLocator _driverLocatorClient;
         private readonly OutboxRepository _outboxRepository;
-        private readonly DriverReservations _reservations;
+        private readonly IDriverReservations _reservations;
         private readonly MatchFailer _matchFailer;
         private readonly ILogger<OfferMaker> _logger;
         private readonly TimeProvider _timeProvider;
@@ -38,7 +38,7 @@ namespace Dispatch.Worker.RideMatches.Services
             MatchFailer matchFailer,
             OfferAttemptRepository offerAttemptRepository,
             ILogger<OfferMaker> logger,
-            DriverReservations reservations,
+            IDriverReservations reservations,
             TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;

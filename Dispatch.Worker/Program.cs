@@ -78,6 +78,9 @@ builder.Services.AddScoped<OfferExpirer>();
 builder.Services.AddScoped<AcceptOfferHandler>();
 builder.Services.AddScoped<DeclineOfferHandler>();
 
+// time
+builder.Services.AddSingleton(TimeProvider.System);
+
 // trip events worker TripCreated, TripCancelled
 builder.Services.AddHostedService<TripEventsConsumer>();
 // trip match validation worker, if match is timed out marks it as one
