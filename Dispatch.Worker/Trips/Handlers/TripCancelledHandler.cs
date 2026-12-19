@@ -15,7 +15,7 @@ namespace Dispatch.Worker.Trips.Handlers
     public sealed class TripCancelledHandler
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly InboxRepository _inboxRepository;
+        private readonly IInboxRepository _inboxRepository;
         private readonly OutboxRepository _outboxRepository;
         private readonly RideMatchRepository _matchRepository;
         private readonly OfferAttemptRepository _offerAttemptsRepository;
@@ -25,7 +25,7 @@ namespace Dispatch.Worker.Trips.Handlers
 
         public TripCancelledHandler(
             IUnitOfWork unitOfWork,
-            InboxRepository inboxRepository,
+            IInboxRepository inboxRepository,
             RideMatchRepository matchRepository,
             ILogger<TripCancelledHandler> logger,
             OfferAttemptRepository offerAttemptsRepository,

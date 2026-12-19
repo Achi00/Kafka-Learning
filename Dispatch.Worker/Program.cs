@@ -65,7 +65,7 @@ builder.Services.AddScoped<TripCreatedHandler>();
 builder.Services.AddScoped<TripCancelledHandler>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-builder.Services.AddScoped<InboxRepository>();
+builder.Services.AddScoped<IInboxRepository, InboxRepository>();
 builder.Services.AddScoped<OutboxRepository>();
 
 builder.Services.AddScoped<RideMatchRepository>();

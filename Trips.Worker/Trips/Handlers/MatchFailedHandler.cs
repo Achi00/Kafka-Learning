@@ -12,11 +12,11 @@ namespace Trips.Worker.Trips.Handlers
     public sealed class MatchFailedHandler : IEventHandler<MatchFailed>
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly InboxRepository _inboxRepository;
+        private readonly IInboxRepository _inboxRepository;
         private readonly OutboxRepository _outboxRepository;
         private readonly TripRepository _tripRepository;
         private readonly ILogger<MatchFailedHandler> _logger;
-        public MatchFailedHandler(IUnitOfWork unitOfWork, InboxRepository inboxRepository, OutboxRepository outboxRepository, TripRepository tripRepository, ILogger<MatchFailedHandler> logger)
+        public MatchFailedHandler(IUnitOfWork unitOfWork, IInboxRepository inboxRepository, OutboxRepository outboxRepository, TripRepository tripRepository, ILogger<MatchFailedHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;

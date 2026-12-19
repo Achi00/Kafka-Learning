@@ -12,7 +12,7 @@ namespace Trips.Worker.Trips.Handlers
     public sealed class RideRequestedHandler : IEventHandler<RideRequested>
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly InboxRepository _inboxRepository;
+        private readonly IInboxRepository _inboxRepository;
         private readonly OutboxRepository _outboxRepository;
         private readonly TripRepository _tripRepository;
         private readonly ILogger<RideRequestedHandler> _logger;
@@ -20,7 +20,7 @@ namespace Trips.Worker.Trips.Handlers
 
         public RideRequestedHandler(
             IUnitOfWork unitOfWork,
-            InboxRepository inboxRepository,
+            IInboxRepository inboxRepository,
             OutboxRepository outboxRepository,
             TripRepository tripRepository,
             ILogger<RideRequestedHandler> logger,

@@ -12,12 +12,12 @@ namespace Trips.Worker.Trips.Handlers
     public sealed class DriverAssignedHandler : IEventHandler<DriverAssigned>
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly InboxRepository _inboxRepository;
+        private readonly IInboxRepository _inboxRepository;
         private readonly OutboxRepository _outboxRepository;
         private readonly TripRepository _tripRepository;
         private readonly ILogger<DriverAssignedHandler> _logger;
 
-        public DriverAssignedHandler(IUnitOfWork unitOfWork, InboxRepository inboxRepository, OutboxRepository outboxRepository, TripRepository tripRepository, ILogger<DriverAssignedHandler> logger)
+        public DriverAssignedHandler(IUnitOfWork unitOfWork, IInboxRepository inboxRepository, OutboxRepository outboxRepository, TripRepository tripRepository, ILogger<DriverAssignedHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;
