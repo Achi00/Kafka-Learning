@@ -3,10 +3,11 @@ using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Locations;
 using Dispatch.Worker.RideMatches.Model;
 using Dispatch.Worker.RideMatches.Repositories;
+using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Outbox;
 using RideHailing.Contracts.Dispatch.Drivers;
-using RideHailing.Contracts.Locations;
+using RideHailing.Contracts.Dispatch.Options;
 using RideHailing.Contracts.Setup.Kafka;
 using StackExchange.Redis;
 using System.Text.Json;
@@ -25,9 +26,7 @@ namespace Dispatch.Worker.RideMatches.Services
         private readonly MatchFailer _matchFailer;
         private readonly ILogger<OfferMaker> _logger;
         private readonly TimeProvider _timeProvider;
-
-        // hard set timeout of offer do driver
-        private readonly TimeSpan OfferTimeout = TimeSpan.FromSeconds(15);
+        private readonly IOptionsMonitor<DispatchOptions> _dispatchOptions;
 
         public OfferMaker(
             IUnitOfWork unitOfWork,
@@ -39,7 +38,8 @@ namespace Dispatch.Worker.RideMatches.Services
             IOfferAttemptRepository offerAttemptRepository,
             ILogger<OfferMaker> logger,
             IDriverReservations reservations,
-            TimeProvider timeProvider)
+            TimeProvider timeProvider,
+            IOptionsMonitor<DispatchOptions> dispatchSptions)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;
@@ -50,6 +50,7 @@ namespace Dispatch.Worker.RideMatches.Services
             _logger = logger;
             _reservations = reservations;
             _timeProvider = timeProvider;
+            _dispatchOptions = dispatchSptions;
         }
 
         public async Task MakeNextOfferAsync(Guid rideId,CancellationToken ct)
@@ -82,17 +83,14 @@ namespace Dispatch.Worker.RideMatches.Services
                 return;
             }
 
-            var request = new NearbyDriversRequest
-            {
-                Lat = rideMatch.PickupLat,
-                Lng = rideMatch.PickupLng,
-                RadiusKm = 3,
-                Limit = 10
-            };
-
             var triedDriverIds = await _offerAttemptRepository.GetTriedDriverIdsAsync(rideId);
             // call FindNearbyDrivers
-            var nearby = await _driverLocatorClient.FindNearbyAsync(rideMatch.PickupLat, rideMatch.PickupLng, 3, 10, ct);
+            var nearby = await _driverLocatorClient.FindNearbyAsync(
+                rideMatch.PickupLat, 
+                rideMatch.PickupLng, 
+                _dispatchOptions.CurrentValue.SearchRadiusKm, 
+                _dispatchOptions.CurrentValue.CandidateLimit, 
+                ct);
 
             // already sorted nearest-first; drop drivers this ride was offered to before
             var candidates = nearby.Where(d => !triedDriverIds.Contains(d.DriverId));
@@ -106,7 +104,8 @@ namespace Dispatch.Worker.RideMatches.Services
                 var reserved = await _reservations.TryReserveAsync(
                     candidate.DriverId,
                     rideId,
-                    OfferTimeout + TimeSpan.FromSeconds(5)
+                    // OfferTimeout + ReservationMargin
+                    _dispatchOptions.CurrentValue.ReservationMargin
                 );
 
                 if (reserved)
@@ -127,7 +126,7 @@ namespace Dispatch.Worker.RideMatches.Services
 
             // from here exactly one driver
             var now = _timeProvider.GetUtcNow();
-            var expiresAt = now.UtcDateTime.Add(OfferTimeout);
+            var expiresAt = now.UtcDateTime.Add(_dispatchOptions.CurrentValue.OfferTimeout);
             // asure that no offer will go out of its deadline, doe to retries and search overhear
             if (expiresAt > rideMatch.Deadline)
             {

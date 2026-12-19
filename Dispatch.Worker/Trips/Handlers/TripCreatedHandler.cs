@@ -3,8 +3,10 @@ using Dispatch.Worker.Channels;
 using Dispatch.Worker.RideMatches.Enums;
 using Dispatch.Worker.RideMatches.Model;
 using Dispatch.Worker.RideMatches.Repositories;
+using Microsoft.Extensions.Options;
 using RideHailing.BuildingBlocks.Data.Interfaces;
 using RideHailing.BuildingBlocks.Inbox;
+using RideHailing.Contracts.Dispatch.Options;
 using RideHailing.Contracts.Locations;
 using RideHailing.Contracts.Trips;
 
@@ -18,6 +20,7 @@ namespace Dispatch.Worker.Trips.Handlers
         private readonly IRideMatchRepository _matchRepository;
         private readonly ILogger<TripCreatedHandler> _logger;
         private readonly IOfferSignal _offerSignal;
+        private readonly IOptionsMonitor<DispatchOptions> _dispatchOptions;
 
         public TripCreatedHandler(
             DriverLocator.DriverLocatorClient locator,
@@ -25,17 +28,18 @@ namespace Dispatch.Worker.Trips.Handlers
             IInboxRepository inboxRepository,
             IRideMatchRepository matchRepository,
             ILogger<TripCreatedHandler> logger,
-            IOfferSignal offerSignal)
+            IOfferSignal offerSignal,
+            IOptionsMonitor<DispatchOptions> dispatchOptions)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;
             _matchRepository = matchRepository;
             _logger = logger;
             _offerSignal = offerSignal;
+            _dispatchOptions = dispatchOptions;
         }
 
         private const string Consumer = "dispatch-service.trip-created";
-        private static readonly TimeSpan MatchTimeout = TimeSpan.FromMinutes(2);
 
         public async Task HandleAsync(Guid messageId, TripCreated evt, CancellationToken ct)
         {
@@ -56,7 +60,7 @@ namespace Dispatch.Worker.Trips.Handlers
                 PickupLat = evt.PickupLat,
                 PickupLng = evt.PickupLng,
                 Status = RideMatchStatus.Searching,
-                Deadline = evt.CreatedAt.UtcDateTime.Add(MatchTimeout),
+                Deadline = evt.CreatedAt.UtcDateTime.Add(_dispatchOptions.CurrentValue.MatchTimeout),
                 TripVersion = evt.Version
             });
 
