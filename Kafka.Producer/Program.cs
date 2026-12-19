@@ -33,9 +33,11 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddSingleton<DeadLetterPublisher>();
 builder.Services.AddSingleton<OfferResponder>();
-
+// time
+builder.Services.AddSingleton(TimeProvider.System);
+// consumer
 builder.Services.AddHostedService<DriverOffersConsumer>();
-
+// dispatch http client
 builder.Services.AddSingleton<DispatchClient>();
 
 // http client factory

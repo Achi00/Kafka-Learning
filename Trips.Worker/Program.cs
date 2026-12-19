@@ -29,6 +29,9 @@ builder.Services.AddOptions<KafkaConsumerOptions>()
 builder.Services.Configure<OutboxRelayOptions>(o =>
     o.Topics.Add(new TopicDefinition(Topics.RideEvents, Topics.RideEventsPartitions)));
 
+// time
+builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(connectionString));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
