@@ -13,11 +13,11 @@ namespace Trips.Worker.Trips.Handlers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IInboxRepository _inboxRepository;
-        private readonly OutboxRepository _outboxRepository;
+        private readonly IOutboxRepository _outboxRepository;
         private readonly ITripRepository _tripRepository;
         private readonly ILogger<DriverAssignedHandler> _logger;
 
-        public DriverAssignedHandler(IUnitOfWork unitOfWork, IInboxRepository inboxRepository, OutboxRepository outboxRepository, ITripRepository tripRepository, ILogger<DriverAssignedHandler> logger)
+        public DriverAssignedHandler(IUnitOfWork unitOfWork, IInboxRepository inboxRepository, IOutboxRepository outboxRepository, ITripRepository tripRepository, ILogger<DriverAssignedHandler> logger)
         {
             _unitOfWork = unitOfWork;
             _inboxRepository = inboxRepository;

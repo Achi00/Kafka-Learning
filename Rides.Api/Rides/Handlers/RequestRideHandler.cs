@@ -15,14 +15,14 @@ namespace Rides.Api.Rides.Handlers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IRideRepository _rideRepository;
-        private readonly OutboxRepository _outboxRepository;
+        private readonly IOutboxRepository _outboxRepository;
         private readonly TimeProvider _timeProvider;
 
         // checks for outbox message before publishing
         // less than 1MB, safe margin for overhead
         const int MaxSizeInBytes = 900 * 1024;
 
-        public RequestRideHandler(IUnitOfWork unitOfWork, IRideRepository rideRepository, OutboxRepository outboxRepository, TimeProvider timeProvider)
+        public RequestRideHandler(IUnitOfWork unitOfWork, IRideRepository rideRepository, IOutboxRepository outboxRepository, TimeProvider timeProvider)
         {
             _outboxRepository = outboxRepository;
             _rideRepository = rideRepository;

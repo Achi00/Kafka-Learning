@@ -13,12 +13,12 @@ namespace Dispatch.Worker.RideMatches.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly RideMatchRepository _rideMatchRepository;
-        private readonly OutboxRepository _outboxRepository;
+        private readonly IOutboxRepository _outboxRepository;
         private readonly IDriverReservations _reservations;
         private readonly OfferAttemptRepository _offerAttemptRepository;
         private readonly TimeProvider _timeProvider;
 
-        public MatchFailer(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, IDriverReservations reservations, OfferAttemptRepository offerAttemptRepository, TimeProvider timeProvider)
+        public MatchFailer(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, IOutboxRepository outboxRepository, IDriverReservations reservations, OfferAttemptRepository offerAttemptRepository, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;

@@ -16,12 +16,12 @@ namespace Dispatch.Worker.Offers.Handlers
 
         private readonly RideMatchRepository _rideMatchRepository;
 
-        private readonly OutboxRepository _outboxRepository;
+        private readonly IOutboxRepository _outboxRepository;
         private readonly OfferAttemptRepository _offerAttemptRepository;
         private readonly TimeProvider _timeProvider;
         private readonly ILogger<AcceptOfferHandler> _logger;
 
-        public AcceptOfferHandler(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OutboxRepository outboxRepository, OfferAttemptRepository offerAttemptRepository, ILogger<AcceptOfferHandler> logger, TimeProvider timeProvider)
+        public AcceptOfferHandler(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, IOutboxRepository outboxRepository, OfferAttemptRepository offerAttemptRepository, ILogger<AcceptOfferHandler> logger, TimeProvider timeProvider)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;

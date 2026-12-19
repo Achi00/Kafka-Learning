@@ -24,7 +24,7 @@ builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(con
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IRideRepository, RideRepository>();
-builder.Services.AddScoped<OutboxRepository>();
+builder.Services.AddScoped<IOutboxRepository, OutboxRepository>();
 builder.Services.AddScoped<RequestRideHandler>();
 builder.Services.AddScoped<CancelRideHandler>();
 // register worker

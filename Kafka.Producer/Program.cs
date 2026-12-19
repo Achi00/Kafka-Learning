@@ -28,7 +28,7 @@ builder.Services.AddHostedService<DriverSimulatorWorker>();
 // connection factory
 builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(connectionString));
 // outbox repository
-builder.Services.AddScoped<OutboxRepository>();
+builder.Services.AddScoped<IOutboxRepository, OutboxRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddSingleton<DeadLetterPublisher>();

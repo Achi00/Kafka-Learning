@@ -36,7 +36,7 @@ builder.Services.AddSingleton<IDbConnectionFactory>(new SqlConnectionFactory(con
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<IInboxRepository, InboxRepository>();
-builder.Services.AddScoped<OutboxRepository>();
+builder.Services.AddScoped<IOutboxRepository, OutboxRepository>();
 builder.Services.AddScoped<ITripRepository, TripRepository>();
 // business reaction to the event
 builder.Services.AddScoped<IEventHandler<RideRequested>, RideRequestedHandler>();

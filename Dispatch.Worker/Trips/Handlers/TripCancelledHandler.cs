@@ -16,7 +16,7 @@ namespace Dispatch.Worker.Trips.Handlers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IInboxRepository _inboxRepository;
-        private readonly OutboxRepository _outboxRepository;
+        private readonly IOutboxRepository _outboxRepository;
         private readonly RideMatchRepository _matchRepository;
         private readonly OfferAttemptRepository _offerAttemptsRepository;
         private readonly IDriverReservations _reservations;
@@ -29,7 +29,7 @@ namespace Dispatch.Worker.Trips.Handlers
             RideMatchRepository matchRepository,
             ILogger<TripCancelledHandler> logger,
             OfferAttemptRepository offerAttemptsRepository,
-            OutboxRepository outboxRepository,
+            IOutboxRepository outboxRepository,
             IDriverReservations reservations,
             TimeProvider timeProvider)
         {
