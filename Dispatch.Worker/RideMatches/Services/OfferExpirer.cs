@@ -11,14 +11,14 @@ namespace Dispatch.Worker.RideMatches.Services
     public sealed class OfferExpirer
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly RideMatchRepository _rideMatchRepository;
+        private readonly IRideMatchRepository _rideMatchRepository;
         private readonly OfferAttemptRepository _offerAttemptsRepository;
         private readonly IDriverReservations _driverReservations;
         private readonly IOutboxRepository _outboxRepository;
         private readonly ILogger<OfferExpirer> _logger;
 
 
-        public OfferExpirer(IOutboxRepository outboxRepository, RideMatchRepository rideMatchRepository, IUnitOfWork unitOfWork, OfferAttemptRepository offerAttemptsRepository, IDriverReservations driverReservations, ILogger<OfferExpirer> logger)
+        public OfferExpirer(IOutboxRepository outboxRepository, IRideMatchRepository rideMatchRepository, IUnitOfWork unitOfWork, OfferAttemptRepository offerAttemptsRepository, IDriverReservations driverReservations, ILogger<OfferExpirer> logger)
         {
             _outboxRepository = outboxRepository;
             _rideMatchRepository = rideMatchRepository;

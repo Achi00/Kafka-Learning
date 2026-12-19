@@ -16,12 +16,12 @@ namespace Dispatch.Worker.Offers.Handlers
     public sealed class DeclineOfferHandler
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly RideMatchRepository _rideMatchRepository;
+        private readonly IRideMatchRepository _rideMatchRepository;
         private readonly OfferAttemptRepository _offerAttemptRepository;
         private readonly IDriverReservations _driverReservations;
         private readonly IOfferSignal _offerSignal;
         private readonly ILogger<DeclineOfferHandler> _logger;
-        public DeclineOfferHandler(IUnitOfWork unitOfWork, RideMatchRepository rideMatchRepository, OfferAttemptRepository offerAttemptRepository, ILogger<DeclineOfferHandler> logger, IDriverReservations driverReservations, IOfferSignal offerSignal)
+        public DeclineOfferHandler(IUnitOfWork unitOfWork, IRideMatchRepository rideMatchRepository, OfferAttemptRepository offerAttemptRepository, ILogger<DeclineOfferHandler> logger, IDriverReservations driverReservations, IOfferSignal offerSignal)
         {
             _unitOfWork = unitOfWork;
             _rideMatchRepository = rideMatchRepository;

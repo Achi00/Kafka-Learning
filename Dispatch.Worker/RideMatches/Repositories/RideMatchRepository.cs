@@ -5,7 +5,7 @@ using RideHailing.BuildingBlocks.Data.Interfaces;
 
 namespace Dispatch.Worker.RideMatches.Repositories
 {
-    public sealed class RideMatchRepository
+    public sealed class RideMatchRepository : IRideMatchRepository
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDbConnectionFactory _connectionFactory;

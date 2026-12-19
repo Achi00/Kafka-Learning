@@ -15,7 +15,7 @@ namespace Dispatch.Worker.Trips.Handlers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IInboxRepository _inboxRepository;
-        private readonly RideMatchRepository _matchRepository;
+        private readonly IRideMatchRepository _matchRepository;
         private readonly ILogger<TripCreatedHandler> _logger;
         private readonly IOfferSignal _offerSignal;
 
@@ -23,7 +23,7 @@ namespace Dispatch.Worker.Trips.Handlers
             DriverLocator.DriverLocatorClient locator,
             IUnitOfWork unitOfWork,
             IInboxRepository inboxRepository,
-            RideMatchRepository matchRepository,
+            IRideMatchRepository matchRepository,
             ILogger<TripCreatedHandler> logger,
             IOfferSignal offerSignal)
         {

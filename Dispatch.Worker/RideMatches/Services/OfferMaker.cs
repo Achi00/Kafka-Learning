@@ -16,7 +16,7 @@ namespace Dispatch.Worker.RideMatches.Services
     public sealed class OfferMaker
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly RideMatchRepository _rideMatchRepository;
+        private readonly IRideMatchRepository _rideMatchRepository;
         private readonly OfferAttemptRepository _offerAttemptRepository;
         // local interface instead of gprc generated type
         private readonly IDriverLocator _driverLocatorClient;
@@ -31,7 +31,7 @@ namespace Dispatch.Worker.RideMatches.Services
 
         public OfferMaker(
             IUnitOfWork unitOfWork,
-            RideMatchRepository rideMatchRepository,
+            IRideMatchRepository rideMatchRepository,
             IDriverLocator driverLocatorClient,
             IConnectionMultiplexer redis,
             IOutboxRepository outboxRepository,
