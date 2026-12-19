@@ -17,7 +17,7 @@ namespace Dispatch.Worker.RideMatches.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IRideMatchRepository _rideMatchRepository;
-        private readonly OfferAttemptRepository _offerAttemptRepository;
+        private readonly IOfferAttemptRepository _offerAttemptRepository;
         // local interface instead of gprc generated type
         private readonly IDriverLocator _driverLocatorClient;
         private readonly IOutboxRepository _outboxRepository;
@@ -36,7 +36,7 @@ namespace Dispatch.Worker.RideMatches.Services
             IConnectionMultiplexer redis,
             IOutboxRepository outboxRepository,
             MatchFailer matchFailer,
-            OfferAttemptRepository offerAttemptRepository,
+            IOfferAttemptRepository offerAttemptRepository,
             ILogger<OfferMaker> logger,
             IDriverReservations reservations,
             TimeProvider timeProvider)
